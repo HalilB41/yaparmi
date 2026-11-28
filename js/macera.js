@@ -1,5 +1,5 @@
 // ============================================================
-// macera.js — "Berkay: The Game": 50 bölümlük oyun (macera.html). 31-50. bölümlerin oyunları js/macera-mini2.js'te.
+// macera.js — "Berkay: The Game": 100 bölümlük oyun (macera.html). 31-50: js/macera-mini2.js, 51-100: js/macera-mini3*.js.
 // Kahraman: images/karakter.webp. Bosslar için images/yuz-<ad>.webp varsa yüz olarak kullanılır, yoksa emoji.
 // Bölüm haritaları js/macera-seviye.js'te. Süreler localStorage + Firestore macera_skor (sıralama).
 // Sabit adımlı fizik (1/120 sn), 40 px kareler, 960×560 iç çözünürlük.
@@ -1368,19 +1368,21 @@
       gorev: () => "← → ile borunun içinde kal (ya da dokun) · 40 sn dayan",
     },
   };
-  // Ek oyunlar (31-50. bölümler) js/macera-mini2.js'te: aynı motoru bu API ile kullanır
-  if (typeof window.MACERA_EK === "function") {
+  // Ek oyunlar (31-100. bölümler) js/macera-mini2.js ve macera-mini3*.js'te: aynı motoru bu API ile kullanır
+  const EKLER = [window.MACERA_EK].concat(window.MACERA_EKLER || []).filter((f) => typeof f === "function");
+  if (EKLER.length) {
     const GIR = {
       get sol() { return solBasildi; }, get sag() { return sagBasildi; }, get zipla() { return ziplaBasildi; }, get at() { return atBasildi; },
       get sec() { return secBasildi; }, get sayi() { return sayiBasildi; }, get tik() { return tik; }, imlec, tus,
       yon() { return yonKuyruk.shift() || null; },
     };
-    Object.assign(MINI, window.MACERA_EK({
+    const API = {
       ctx, VW, VH, G: GIR, emoji, yazi, yuvarlak, berkayCiz, karistir, rastgele, soyle, ol, bitir, SES, bip, gurultu, parcaPatla, anlat,
       S: () => S, mesaj: (yazi, t = 2) => { if (S) S.mesaj = { yazi, t }; }, salla: (t = 0.25) => { if (S) S.sallanma = t; },
       yuzCiz(ad, x, y, r, yedek) { yuzYukle(ad); const yz = yuzler[ad]; ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); if (yz) { ctx.clip(); ctx.drawImage(yz, x - r, y - r, r * 2, r * 2); } else { ctx.fillStyle = "#fcd9b6"; ctx.fill(); emoji(yedek || "🤓", x, y + 2, r * 1.7); } ctx.restore(); },
       satirSar, anlatYaz: (y) => { if (S) anlatArka(S, y); },
-    }));
+    };
+    for (const f of EKLER) Object.assign(MINI, f(API));
   }
 
   function hafizaKutu(i) { return { x: 262 + (i % 4) * 112, y: 96 + Math.floor(i / 4) * 108, w: 100, h: 96 }; }

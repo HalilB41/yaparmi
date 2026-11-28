@@ -1,7 +1,7 @@
 // ============================================================
 // macera-admin.js — admin.html "Oyunlar": Macera bölüm kilitleri.
-//   ayarlar/macera { baslangic: 1-50, adminHepsi: bool, kim }
-//   baslangic: o bölüme kadar herkese açık · adminHepsi: adminlerde 50 bölüm açık (js/macera.js okur)
+//   ayarlar/macera { baslangic: 1-100, adminHepsi: bool, kim }
+//   baslangic: o bölüme kadar herkese açık · adminHepsi: adminlerde bütün bölümler açık (js/macera.js okur)
 // ============================================================
 (function () {
   "use strict";
@@ -9,7 +9,7 @@
   if (!$("maceraKaydet") || typeof db === "undefined" || !db) return;
   const sec = $("maceraBaslangic"), hepsi = $("maceraAdminHepsi"), durum = $("maceraDurum");
   const SEV = window.MACERA_SEVIYELER || [];
-  const TOPLAM = Math.max(50, SEV.length);
+  const TOPLAM = Math.max(100, SEV.length);
   for (let i = 1; i <= TOPLAM; i++) {
     const o = document.createElement("option");
     o.value = String(i);
@@ -32,7 +32,7 @@
     btn.disabled = true; durum.textContent = "Kaydediliyor…";
     try {
       await db.collection("ayarlar").doc("macera").set({ baslangic, adminHepsi: hepsi.checked, kim: (profil && profil.kullaniciAdi) || "admin" });
-      durum.textContent = `✅ Kaydedildi. Herkes ${baslangic === 1 ? "1. bölümden başlıyor" : baslangic + ". bölüme kadar açık"}${hepsi.checked ? ", adminlerde 50 bölüm açık" : ""}.`;
+      durum.textContent = `✅ Kaydedildi. Herkes ${baslangic === 1 ? "1. bölümden başlıyor" : baslangic + ". bölüme kadar açık"}${hepsi.checked ? `, adminlerde ${TOPLAM} bölüm açık` : ""}.`;
     } catch (e) { durum.textContent = "⚠️ " + e.message + " (Firestore kurallarına ayarlar/macera eklendi mi?)"; }
     finally { btn.disabled = false; }
   });

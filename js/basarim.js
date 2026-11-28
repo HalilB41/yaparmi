@@ -31,7 +31,9 @@
     { id: "mc_20", k: "macera", ikon: "🛵", ad: "Kurye ruhu", acik: "Macera'da 20 bölüm bitir.", sayac: "macera_bolum", hedef: 20 },
     { id: "mc_30", k: "macera", ikon: "⏰", ad: "05:17 alarmı", acik: "Macera'da 30 bölüm bitir.", sayac: "macera_bolum", hedef: 30 },
     { id: "mc_40", k: "macera", ikon: "🗺️", ad: "Alsas-Loren fatihi", acik: "Macera'da 40 bölüm bitir.", sayac: "macera_bolum", hedef: 40 },
-    { id: "mc_final", k: "macera", ikon: "🤓", ad: "Halil'i yendin", acik: "Macera'nın final boss'u Halil'i yen.", sayac: "macera_final", hedef: 1 },
+    { id: "mc_final", k: "macera", ikon: "🤓", ad: "Halil'i yendin", acik: "Macera'nın 50. bölüm boss'u Halil'i yen.", sayac: "macera_final", hedef: 1 },
+    { id: "mc_75", k: "macera", ikon: "🧩", ad: "Bulmaca ustası", acik: "Macera'da 75 bölüm bitir.", sayac: "macera_bolum", hedef: 75 },
+    { id: "mc_100", k: "macera", ikon: "👥", ad: "Toplantıyı kazandın", acik: "Macera'nın 100. bölümü FİNAL II'yi bitir.", sayac: "macera_final2", hedef: 1 },
 
 
 
@@ -172,6 +174,7 @@
       const biten = Object.keys(k).filter((x) => /^\d+$/.test(x)).length;
       if (biten) rekor("macera_bolum", biten);
       if (k[50]) rekor("macera_final", 1);
+      if (k[100]) rekor("macera_final2", 1);
     } catch { /* yok sayılabilir */ }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", acilis);
