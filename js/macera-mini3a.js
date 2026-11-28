@@ -130,7 +130,7 @@
   // 53) 9.966: kronometreyi tam 10.000'de durdur
   // =========================================================
   M.kronometre = {
-    TOL: [0.16, 0.11, 0.08, 0.06, 0.045, 0.035],
+    TOL: [0.35, 0.3, 0.25, 0.22, 0.18, 0.15],
     kur() { return { r: 0, hata: 0, t: 0, calis: true, sonuc: null, bekle: 0 }; },
     guncelle(s, o, dt) {
       s.konus = { x: 200, y: 380 };
@@ -141,7 +141,7 @@
         o.calis = false; const fark = Math.abs(o.t - 10), tol = M.kronometre.TOL[o.r];
         if (fark <= tol) {
           o.r++; o.sonuc = `✅ ${o.t.toFixed(3)}`; SES.burger(); o.bekle = 1.4;
-          if (o.r === 2) anlat("Alihan: 'Niye 34'te durdurmadın?' Şimdi ekran 4. saniyeden sonra kararıyor.");
+          if (o.r === 3) anlat("Alihan: 'Niye 34'te durdurmadın?' Şimdi ekran 6. saniyeden sonra kararıyor.");
           if (o.r === 4) anlat("Hedef daraldı. İbo fotoğrafı çekmeye hazır.");
           if (o.r >= 6) { mesaj("📸 10.000! Gruba atıldı", 2.2); return bitir(); }
         } else { o.hata++; o.sonuc = `❌ ${o.t.toFixed(3)}`; o.bekle = 1.4; yanlis(); if (o.t > 9.9 && o.t < 10) soyle("9.966 gibi oldu yine", 1.4); if (o.hata >= 3) return ol("Alihan: 'Niye 34'te durdurmadın'"); }
@@ -150,7 +150,7 @@
     ciz(s, o) {
       zemin("#0f172a", "#1e293b");
       yuvarlak(280, 120, 400, 300, 40, "#e5e7eb"); yuvarlak(300, 140, 360, 160, 24, "#111827");
-      const gizli = o.calis && o.r >= 2 && o.t > 4;
+      const gizli = o.calis && o.r >= 3 && o.t > 6;
       yazi(gizli ? "??.???" : o.t.toFixed(3), 480, 245, "900 70px ui-monospace,monospace", gizli ? "#475569" : "#4ade80");
       yuvarlak(420, 330, 120, 60, 30, "#dc2626"); yazi("STOP", 480, 368, "900 22px sans-serif");
       yazi(`Hedef: 10.000 ± ${M.kronometre.TOL[Math.min(o.r, 5)].toFixed(3)}`, 480, 460, "800 20px sans-serif", "#fde68a");
@@ -268,19 +268,19 @@
       const Y = rastgele([1100, 1200, 1250, 1300, 1500]), P = rastgele([3000, 4000, 4500]);
       const tip = r < 3 ? rastgele([0, 1]) : r < 6 ? rastgele([0, 1, 2, 3]) : rastgele([2, 3, 4]);
       let s, c;
-      if (tip === 0) { const n = 2 + Math.floor(Math.random() * 5); s = `Yevmiye ${Y} TL. ${n} gün çalıştın. Kaç TL?`; c = Y * n; }
-      else if (tip === 1) { s = `1 gün gitmedin: ${P} TL prim + 2 günlük yevmiye (${Y}). Kesinti?`; c = P + 2 * Y; }
-      else if (tip === 2) { const n = 18 + Math.floor(Math.random() * 8), g = 1 + Math.floor(Math.random() * 2); s = `${n} gün × ${Y} TL, ${g} gün devamsızlık (gün başı ${P} + ${Y}). Elde kalan?`; c = n * Y - g * (P + Y); }
-      else if (tip === 3) { const m = 3 + Math.floor(Math.random() * 6); s = `Ayda ${m * 10} saat mesai, saati ${Math.round(Y / 8)} TL. Mesai parası?`; c = m * 10 * Math.round(Y / 8); }
+      if (tip === 0) { const n = 2 + Math.floor(Math.random() * 5); s = `Günlük yevmiye ${Y} TL. ${n} gün çalıştın. Toplam kaç TL?`; c = Y * n; }
+      else if (tip === 1) { s = `1 gün gitmedin. Kesinti: ${P} TL prim + 2 günlük yevmiye (günlüğü ${Y} TL). Toplam kesinti?`; c = P + 2 * Y; }
+      else if (tip === 2) { const n = 18 + Math.floor(Math.random() * 8), g = 1 + Math.floor(Math.random() * 2); s = `${n} gün çalıştın, günlüğü ${Y} TL. ${g} gün gitmedin, her biri için ${P + Y} TL kesildi. Eline kaç geçer?`; c = n * Y - g * (P + Y); }
+      else if (tip === 3) { const m = 3 + Math.floor(Math.random() * 6); s = `${m * 10} saat mesai yaptın, saati ${Math.round(Y / 80) * 10} TL. Mesai parası kaç TL?`; c = m * 10 * Math.round(Y / 80) * 10; }
       else { const t = 36000, k = rastgele([4, 6, 8, 9]); s = `Laptop ${t} TL'ye satıldı, ${k} kişiye bölüştürülecek. Kişi başı?`; c = t / k; }
       const yan = new Set([c]); while (yan.size < 4) { const d = rastgele([-1, 1]) * rastgele([50, 100, 250, 500, 1000, Y, P]); if (c + d > 0) yan.add(c + d); }
       const sec = karistir([...yan]); return { s, sec, dogru: sec.indexOf(c) };
     },
     KUTU: (i) => ({ x: 130 + (i % 2) * 360, y: 300 + Math.floor(i / 2) * 90, w: 340, h: 72 }),
-    kur() { const o = { r: 0, hata: 0, imlec: 0, sonuc: null, bekle: 0 }; o.q = M.hesap.soru(0); o.sure = 12; return o; },
+    kur() { const o = { r: 0, hata: 0, imlec: 0, sonuc: null, bekle: 0 }; o.q = M.hesap.soru(0); o.sure = 18; o.sureMax = 18; return o; },
     guncelle(s, o, dt) {
       s.konus = { x: 120, y: 260 };
-      if (o.bekle > 0) { o.bekle -= dt; if (o.bekle <= 0) { o.q = M.hesap.soru(o.r); o.sure = Math.max(7, 12 - o.r * 0.5); o.sonuc = null; } return; }
+      if (o.bekle > 0) { o.bekle -= dt; if (o.bekle <= 0) { o.q = M.hesap.soru(o.r); o.sure = Math.max(12, 18 - o.r * 0.6); o.sureMax = o.sure; o.sonuc = null; } return; }
       o.sure -= dt;
       if (G.sol) o.imlec = (o.imlec + 3) % 4; if (G.sag) o.imlec = (o.imlec + 1) % 4;
       let c = null; if (G.sayi >= 1 && G.sayi <= 4) c = G.sayi - 1;
@@ -290,7 +290,7 @@
       if (c != null) {
         o.bekle = 1.2;
         if (c === o.q.dogru) { o.r++; o.sonuc = "✅ Doğru"; SES.burger(); if (o.r === 4) anlat("İbo izin gününü hesaplıyor: 1 gün yatarsa 6-7 bin gider."); if (o.r === 7) anlat("Son hesaplar. Laptop parası da işin içine girdi."); if (o.r >= 10) { mesaj("🧮 Hesap tuttu, izin iptal", 2); return bitir(); } }
-        else { o.hata++; o.sonuc = c < 0 ? "⏰ Süre bitti" : `❌ Doğrusu ${o.q.sec[o.q.dogru].toLocaleString("tr-TR")}`; yanlis(); if (o.hata >= 3) return ol("Prim kesildi, yevmiye yandı"); }
+        else { o.hata++; o.bekle = 2.4; o.sonuc = c < 0 ? `⏰ Süre bitti. Doğrusu ${o.q.sec[o.q.dogru].toLocaleString("tr-TR")} TL` : `❌ Doğrusu ${o.q.sec[o.q.dogru].toLocaleString("tr-TR")} TL`; yanlis(); if (o.hata >= 3) return ol("Prim kesildi, yevmiye yandı"); }
       }
     },
     ciz(s, o) {
@@ -298,7 +298,7 @@
       yuvarlak(80, 60, 800, 200, 24, "#f8fafc");
       ctx.font = "800 26px sans-serif"; const satir = A.satirSar(o.q.s, 720);
       satir.forEach((l, i) => yazi(l, 480, 130 + i * 36, "800 26px sans-serif", "#0f172a"));
-      bar(110, 225, 740, 12, o.sure / 12, o.sure < 3 ? "#ef4444" : "#16a34a", "#e2e8f0");
+      bar(110, 225, 740, 12, o.sure / o.sureMax, o.sure < 3 ? "#ef4444" : "#16a34a", "#e2e8f0");
       for (let i = 0; i < 4; i++) dugmeCiz(M.hesap.KUTU(i), `${i + 1}) ${o.q.sec[i].toLocaleString("tr-TR")} TL`, o.bekle > 0 && i === o.q.dogru ? "#16a34a" : "#1e293b", i === o.imlec);
       if (o.sonuc) yazi(o.sonuc, 480, 505, "900 26px sans-serif", o.sonuc.startsWith("✅") ? "#4ade80" : "#fca5a5");
       yazi(`${o.r}/10`, 880, 300, "900 24px sans-serif", "#bbf7d0");

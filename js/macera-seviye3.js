@@ -28,7 +28,7 @@
     },
     {
       ad: "9.966", kim: "İbo", tema: "kutuphane", mini: "kronometre", ikon: "⏱️", muzik: "sinav",
-      ipucu: "Kronometreyi tam 10.000 saniyede durdur (Boşluk / Z / dokun). Her turda tolerans daralıyor, 3. turdan sonra ekran 4. saniyede kararıyor. İçinden say. 6 tur, 3 hata hakkı.",
+      ipucu: "Kronometreyi tam 10.000 saniyede durdur (Boşluk / Z / dokun). İlk turda ±0.35 sn pay var, her turda biraz daralıyor (son tur ±0.15). 4. turdan sonra ekran 6. saniyede kararıyor, içinden say. 6 tur, 3 hata hakkı.",
       anlat: [
         "İbo kronometre oyununda 9.966'da durdurup gruba fotoğraf attı.",
         "Alihan'ın cevabı: 'Niye 34'te durdurmadın?'",
@@ -61,7 +61,7 @@
     },
     {
       ad: "Devamsızlık Primi", kim: "İbo", tema: "depo", mini: "hesap", ikon: "🧮", muzik: "depo",
-      ipucu: "Hesap sorusu geliyor: dört cevaptan doğrusunu seç. 1-4 tuşları, ← → + Boşluk ya da dokun. Süre azalıyor. 10 doğru, 3 hata hakkı.",
+      ipucu: "Hesap sorusu geliyor: dört cevaptan doğrusunu seç. 1-4 tuşları, ← → + Boşluk ya da dokun. Her soruya 12-18 saniye. Yanlışta doğru cevap gösterilir. 10 doğru, 3 hata hakkı.",
       anlat: [
         "İbo hesapladı: 1 gün sebepsiz gitmezsen 4.000 TL prim gider. Üstüne 2 günlük yevmiye.",
         "Yani bir gün yatmanın bedeli 6-7 bin TL.",
@@ -561,7 +561,7 @@
     },
     {
       ad: "FİNAL II: Grup Toplantısı", kim: "Herkes", tema: "sabah", mini: "final2", ikon: "👥", muzik: "boss",
-      ipucu: "SON BÖLÜM. Sıra tabanlı dövüş, 5 rakip üst üste. Sıran gelince seç (1-4, ← → + Boşluk ya da dokun): ⚔️ saldırı (ibre ortadayken vur, ortaya yakın = kritik), 🛡️ savunma (hasar yarıya iner, ⚽ dolar), 🍔 can (3 tane), ⚽ dolunca dev saldırı. Rakip saldırırken kırmızı halka yeşile oturduğunda bas = blok. Her rakipten sonra kayıt noktası.",
+      ipucu: "SON BÖLÜM. Sıra tabanlı dövüş, 5 rakip üst üste. Sıran gelince seç (1-4, ← → + Boşluk ya da dokun): ⚔️ saldırı (ibre ortadayken vur, ortaya yakın = kritik), 🛡️ savunma (hasar yarıya iner, ⚽ dolar), 🍔 can (3 tane), ⚽ dolunca dev saldırı. Rakip saldırırken kırmızı halka küçülür: yeşil bölgedeyken bas = blok (savunmadaysan bölge daha geniş). Her rakipten sonra kayıt noktası.",
       anlat: [
         "100. bölüm. Grup bir toplantı çağırdı. Gündem tek madde: Berkay.",
         "Kurban, Alihan, Burger, Salih… ve en sonda İbo.",

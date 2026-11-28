@@ -523,18 +523,20 @@
       }
       if (o.faz === "dusman") {
         // düşmanın saldırısı: halka küçülürken tam yeşildeyken bas = blok
-        const sure = Math.max(0.75, 1.3 - o.i * 0.1); const k = o.t / sure;
-        if ((onay() || G.tik) && !o.basti) { o.basti = true; o.blok = Math.abs(k - 1) < 0.14 + (o.savun ? 0.08 : 0); }
-        if (k >= 1.25 || (o.basti && k >= 1)) {
+        const sure = M.final2.sure(o); const k = o.t / sure;
+        if ((onay() || G.tik) && !o.basti) { o.basti = true; o.fark = k - 1; o.blok = Math.abs(k - 1) < 0.2 + (o.savun ? 0.08 : 0); if (o.blok) { SES.vurus(); mesaj("🛡️ BLOK!", 0.8); } }
+        if (k >= 1.3 || (o.basti && k >= 1)) {
           let h = o.d.guc + Math.floor(Math.random() * 5); if (o.savun) h = Math.round(h * 0.5); if (o.blok) h = Math.round(h * 0.25);
           o.can -= h; if (h > 0) yanlis();
           o.savun = false; o.basti = false; const blok = o.blok; o.blok = false;
           if (o.can <= 0) return ol(`${o.d.ad} kazandı: '${o.d.son}'`);
           o.vuruldu = (o.vuruldu || 0) + 1;
-          M.final2.mesaj(o, `${o.d.e} ${o.d.ad}: "${o.d.son}" ${blok ? "🛡️ BLOK!" : ""} (-${h})`, "menu");
+          const not = blok ? "🛡️ BLOK!" : o.fark == null ? "(basmadın)" : o.fark < 0 ? "(erken bastın)" : "(geç bastın)"; o.fark = null;
+          M.final2.mesaj(o, `${o.d.e} ${o.d.ad}: "${o.d.son}" ${not} (-${h})`, "menu");
         }
       }
     },
+    sure: (o) => Math.max(1.1, 1.7 - o.i * 0.12),
     dusmanBasla(o) { o.faz = "dusman"; o.t = 0; o.d.son = rastgele(o.d.hamle); o.basti = false; o.blok = false; },
     mesaj(o, y, sonra) { o.yazi = y; o.faz = "mesaj"; o.t = 0; o.sonraki = sonra; },
     yenildi(s, o) {
@@ -557,15 +559,15 @@
       if (o.faz === "menu") for (let i = 0; i < 4; i++) dugmeCiz(M.final2.MK(i), `${i + 1}) ${M.final2.MENU[i]}`, i === 3 && o.ozel < 1 ? "#1e293b" : i === 2 && o.burger <= 0 ? "#1e293b" : "#4338ca", i === o.sec, "800 16px sans-serif");
       if (o.faz === "vurus") { const p = o.ibre > 1 ? 2 - o.ibre : o.ibre; yuvarlak(180, 450, 600, 30, 15, "#1e293b"); yuvarlak(180 + 600 * 0.45 - 30, 450, 60, 30, 8, "#22c55e"); yuvarlak(180 + 600 * 0.3, 450, 600 * 0.4, 30, 8, "rgba(250,204,21,.35)"); yuvarlak(180 + p * 600 - 4, 440, 8, 50, 4, "#fff"); yazi("Ortadayken vur! (Boşluk / dokun)", 480, 430, "800 16px sans-serif", "#fde68a"); }
       if (o.faz === "dusman") {
-        const sure = Math.max(0.75, 1.3 - o.i * 0.1), k = Math.min(1.3, o.t / sure);
-        ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(230, 300, 50, 0, 7); ctx.stroke();
+        const sure = M.final2.sure(o), k = Math.min(1.3, o.t / sure);
+        ctx.fillStyle = "rgba(34,197,94,.25)"; ctx.beginPath(); const pay = (0.2 + (o.savun ? 0.08 : 0)) * 160; ctx.arc(230, 300, 50 + pay, 0, 7); ctx.arc(230, 300, Math.max(0, 50 - pay), 0, 7, true); ctx.fill(); ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(230, 300, 50, 0, 7); ctx.stroke();
         ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(230, 300, Math.max(4, 50 + (1 - k) * 160), 0, 7); ctx.stroke();
-        yazi(`${o.d.e} "${o.d.son}"`, 600, 440, "900 26px sans-serif", "#fca5a5"); yazi("Kırmızı halka yeşile oturunca BAS = blok", 480, 480, "800 16px sans-serif", "#fde68a");
+        yazi(`${o.d.e} "${o.d.son}"`, 600, 440, "900 26px sans-serif", "#fca5a5"); yazi("Kırmızı halka yeşil bölgedeyken BAS = blok", 480, 480, "800 16px sans-serif", "#fde68a");
       }
       if (o.faz === "mesaj" || o.faz === "giris") { yuvarlak(80, 430, 800, 80, 16, "rgba(0,0,0,.6)"); ctx.font = "800 18px sans-serif"; A.satirSar(o.yazi, 760).slice(0, 2).forEach((l, i) => yazi(l, 480, 465 + i * 26, "800 18px sans-serif")); }
     },
     skor: (o) => `👥 ${o.i}/5`,
-    gorev: (o) => (o.faz === "menu" ? "1-4 ya da ← → + Boşluk ile seç" : o.faz === "vurus" ? "İbre ortadayken vur" : o.faz === "dusman" ? "Halka yeşile oturunca bas" : "Boşluk ile devam"),
+    gorev: (o) => (o.faz === "menu" ? "1-4 ya da ← → + Boşluk ile seç" : o.faz === "vurus" ? "İbre ortadayken vur" : o.faz === "dusman" ? "Kırmızı halka yeşil bölgedeyken bas" : "Boşluk ile devam"),
   };
 
   return M;
