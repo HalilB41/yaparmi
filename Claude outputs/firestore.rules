@@ -15,6 +15,15 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/kullanicilar/$(request.auth.uid)).data.kullaniciAdi;
     }
 
+    // Kasa: kişisel harcama / borç paneli (kasa.html). Sadece sahibi okur/yazar ve sahibi admin olmalı.
+    // Başka admin dahil kimse göremez.
+    match /finans/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid && isAdmin();
+      match /{alt=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid && isAdmin();
+      }
+    }
+
     // "Genel" kutusundaki sorular — herkes ekleyebilir, sadece admin okuyabilir
     // (admin panelinden "kim ne zaman ne sormuş" diye görmek için).
     match /sorular/{docId} {
