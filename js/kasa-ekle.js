@@ -97,6 +97,7 @@
     setTimeout(() => $("giris").focus(), 50);
   });
   // Kasa'da planlanan ileri tarihli ödemelerin günü geldiyse gerçek ödemeye çevir (kasa.js ile aynı mantık).
+  const aktif = (b) => !b.baslangic || b.baslangic <= bugun(); // ileri tarihli borç henüz sayılmaz
   const planlar = (b) => (Array.isArray(b.plan) ? b.plan : []).slice().sort((x, y) => (x.tarih < y.tarih ? -1 : 1));
   const isleniyor = new Set();
   async function planUygula() {
@@ -127,7 +128,7 @@
   function bildir(y) { const b = $("bildirim"); b.textContent = y; b.classList.add("acik"); clearTimeout(bt); bt = setTimeout(() => b.classList.remove("acik"), 2200); }
 
   function borcBul(ad) {
-    const acik = borclar.filter((b) => b.yon === "borc" && b.kalan > 0);
+    const acik = borclar.filter((b) => b.yon === "borc" && b.kalan > 0 && aktif(b));
     if (!ad) return acik.length === 1 ? acik[0] : null;
     const a = kucuk(ad);
     return acik.find((b) => kucuk(b.ad) === a) || acik.find((b) => kucuk(b.ad).includes(a) || a.includes(kucuk(b.ad))) || null;
@@ -168,7 +169,7 @@
     let gun = 0, ayG = 0, ayGel = 0;
     for (const k of kayitlar) { if (!k.tarih || k.tarih.slice(0, 7) !== ay) continue; if (k.tur === "harcama") { ayG += k.tutar; if (k.tarih === bg) gun += k.tutar; } else if (k.tur === "gelir") ayGel += k.tutar; }
     $("bugunGider").textContent = tl(gun); $("ayGider").textContent = tl(ayG); $("ayGelir").textContent = tl(ayGel);
-    $("borcTop").textContent = tl(borclar.filter((b) => b.yon === "borc" && b.kalan > 0).reduce((a, b) => a + b.kalan, 0));
+    $("borcTop").textContent = tl(borclar.filter((b) => b.yon === "borc" && b.kalan > 0 && aktif(b)).reduce((a, b) => a + b.kalan, 0));
     const l = $("liste"); l.innerHTML = "";
     const son = kayitlar.filter((k) => k.tarih === bg).sort((a, b) => ((b.olusturma && b.olusturma.toMillis && b.olusturma.toMillis()) || 0) - ((a.olusturma && a.olusturma.toMillis && a.olusturma.toMillis()) || 0)).slice(0, 8);
     if (son.length) l.append(el("div", "ornek", "Bugün"));

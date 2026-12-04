@@ -48,7 +48,7 @@
   function basla() {
     kisayolCiz();
     $("ksKapi").classList.add("ks-gizli"); $("ksSayfa").classList.remove("ks-gizli");
-    $("ksTarih").value = bugun(); katDoldur();
+    $("ksTarih").value = bugun(); $("ksBTarih").value = bugun(); katDoldur();
     kok.onSnapshot((s) => { butce = (s.exists && +s.data().butce) || 0; if (butce) $("ksButce").value = butce; ciz(); }, hata);
     kok.collection("kayit").orderBy("tarih", "desc").limit(1500).onSnapshot((s) => { kayitlar = s.docs.map((d) => ({ id: d.id, ...d.data() })); ciz(); }, hata);
     kok.collection("borc").onSnapshot((s) => { borclar = s.docs.map((d) => ({ id: d.id, ...d.data() })); ciz(); planUygula(); }, hata);
@@ -76,10 +76,9 @@
   $("ksBorcForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const toplam = Math.round(parseFloat($("ksBTutar").value) * 100) / 100; if (!(toplam > 0)) return;
-    const pt = $("ksBPlanTarih").value, pm = Math.round((parseFloat($("ksBPlanTutar").value) || 0) * 100) / 100;
-    const plan = pt && pm > 0 ? [{ id: planId(), tarih: pt, tutar: Math.min(pm, toplam) }] : [];
-    await kok.collection("borc").add({ yon, ad: $("ksBAd").value.trim().slice(0, 60), toplam, kalan: toplam, baslangic: bugun(), plan, olusturma: firebase.firestore.FieldValue.serverTimestamp() }).catch(hata);
-    ["ksBAd", "ksBTutar", "ksBPlanTarih", "ksBPlanTutar"].forEach((i) => ($(i).value = ""));
+    const baslangic = $("ksBTarih").value || bugun();
+    await kok.collection("borc").add({ yon, ad: $("ksBAd").value.trim().slice(0, 60), toplam, kalan: toplam, baslangic, olusturma: firebase.firestore.FieldValue.serverTimestamp() }).catch(hata);
+    ["ksBAd", "ksBTutar"].forEach((i) => ($(i).value = "")); $("ksBTarih").value = bugun();
   });
   $("ksCsv").onclick = () => {
     const ak = seciliAy(), satir = [["Tarih", "Tür", "Kategori", "Tutar", "Not"]];
@@ -90,6 +89,9 @@
 
   // ---------- planlı (ileri tarihli) ödemeler ----------
   // borc.plan = [{ id, tarih: "YYYY-MM-DD", tutar }]. Tarihi gelen plan, o tarihle gerçek ödemeye dönüşür.
+  // İleri tarihli borç: başlangıç günü gelene kadar hiçbir toplama, grafiğe ya da azaltmaya girmez.
+  const borcBas = (b) => b.baslangic || (b.olusturma && b.olusturma.toDate ? gunStr(b.olusturma.toDate()) : bugun());
+  const aktif = (b) => borcBas(b) <= bugun();
   const planId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const planlar = (b) => (Array.isArray(b.plan) ? b.plan : []).slice().sort((x, y) => (x.tarih < y.tarih ? -1 : 1));
   const isleniyor = new Set();
@@ -145,7 +147,7 @@
     }
     $("ksGelir").textContent = tl(gelir); $("ksGider").textContent = tl(gider);
     const kalan = gelir - gider; $("ksKalan").textContent = tl(kalan); $("ksKalan").className = kalan >= 0 ? "ks-iyi" : "ks-kotu";
-    const acikBorc = borclar.filter((b) => b.yon === "borc" && b.kalan > 0), acikAlacak = borclar.filter((b) => b.yon === "alacak" && b.kalan > 0);
+    const acikBorc = borclar.filter((b) => b.yon === "borc" && b.kalan > 0 && aktif(b)), acikAlacak = borclar.filter((b) => b.yon === "alacak" && b.kalan > 0 && aktif(b));
     $("ksBorcTop").textContent = tl(acikBorc.reduce((a, b) => a + b.kalan, 0));
     $("ksAlacakTop").textContent = tl(acikAlacak.reduce((a, b) => a + b.kalan, 0));
 
@@ -182,9 +184,22 @@
 
     // borçlar
     const bd = $("ksBorclar"); bd.innerHTML = "";
-    const goster = borclar.filter((b) => b.yon === yon).sort((a, b) => (b.kalan > 0) - (a.kalan > 0) || b.kalan - a.kalan);
+    const goster = borclar.filter((b) => b.yon === yon).sort((a, b) => aktif(b) - aktif(a) || (aktif(a) ? (b.kalan > 0) - (a.kalan > 0) || b.kalan - a.kalan : (borcBas(a) < borcBas(b) ? -1 : 1)));
+    let bekleyenBaslik = false;
     if (!goster.length) bd.append(el("div", "ks-bos", yon === "borc" ? "Kayıtlı borç yok. Aşağıdan ekle." : "Sana borçlu kimse yok. Aşağıdan ekle."));
     for (const b of goster) {
+      if (!aktif(b)) {
+        if (!bekleyenBaslik) { bekleyenBaslik = true; bd.append(el("div", "ks-not", "İleri tarihli (henüz toplama girmedi)")); }
+        const kart = el("div", "ks-borc"), ust = el("div", "ks-borc-ust");
+        kart.style.opacity = "0.75";
+        ust.append(el("b", null, b.ad), el("span", "ks-tutar", tl(b.kalan)));
+        const alt = el("div", "ks-alt", ""); alt.append(el("span", "ks-rozet yakin", `${uzunTarih(borcBas(b))} tarihinde eklenecek`));
+        const dg = el("div", "ks-borc-alt"), simdi_ = el("button", "ks-btn kucuk", "Şimdi ekle"), sil = el("button", "ks-btn kucuk", "Sil");
+        simdi_.onclick = () => kok.collection("borc").doc(b.id).update({ baslangic: bugun() }).catch(hata);
+        sil.onclick = async () => { if (confirm(`"${b.ad}" silinsin mi?`)) await kok.collection("borc").doc(b.id).delete().catch(hata); };
+        dg.append(simdi_, sil); kart.append(ust, alt, dg); bd.append(kart);
+        continue;
+      }
       const kart = el("div", "ks-borc"), ust = el("div", "ks-borc-ust");
       ust.append(el("b", null, b.ad), el("span", "ks-tutar " + (b.kalan > 0 ? (yon === "borc" ? "ks-kotu" : "ks-iyi") : ""), `${tl(b.kalan)} kaldı`));
       kart.append(ust);
@@ -205,16 +220,6 @@
       }
       const dugmeler = el("div", "ks-borc-alt");
       if (b.kalan > 0) {
-        const pb = el("button", "ks-btn kucuk", "Ödeme planla");
-        pb.onclick = () => {
-          if (kart.querySelector(".ks-plan-form")) return;
-          const f = el("form", "ks-plan-form"), ti = el("input"), mi = el("input"), ok = el("button", "ks-btn kucuk ana", "Ekle");
-          ti.type = "date"; const yarin = new Date(); yarin.setDate(yarin.getDate() + 1); ti.min = gunStr(yarin); ti.value = gunStr(new Date(yarin.getFullYear(), yarin.getMonth() + 1, Math.min(yarin.getDate(), 28))); ti.required = true;
-          mi.type = "number"; mi.min = "0.01"; mi.step = "0.01"; mi.placeholder = "Tutar ₺"; mi.required = true; mi.inputMode = "decimal";
-          f.append(ti, mi, ok); f.onsubmit = (e) => { e.preventDefault(); planEkle(b, ti.value, parseFloat(mi.value)); };
-          kart.insertBefore(f, dugmeler.nextSibling); mi.focus();
-        };
-        dugmeler.append(pb);
         const s = el("button", "ks-btn kucuk ana", yon === "borc" ? "Azalt" : "Tahsil et"); s.onclick = () => { const v = parseFloat(String(prompt(`Ne kadar? (kalan ${tl(b.kalan)})`, "") || "").replace(",", ".")); if (v > 0) borcOde(b, v); }; dugmeler.append(s);
         const h = el("button", "ks-btn kucuk", "Hepsini kapat"); h.onclick = () => { if (confirm(`${tl(b.kalan)} tek seferde kapatılsın mı?`)) borcOde(b, b.kalan); }; dugmeler.append(h);
       }
@@ -244,9 +249,9 @@
   function ipucuKur(kutu) { let ip = kutu.querySelector(".ks-ipucu"); if (!ip) { ip = el("div", "ks-ipucu"); kutu.append(ip); } return ip; }
 
   function borcSerisi() {
-    const bor = borclar.filter((b) => b.yon === "borc");
+    const bor = borclar.filter((b) => b.yon === "borc" && aktif(b));
     if (!bor.length) return [];
-    const bas = (b) => b.baslangic || (b.olusturma && b.olusturma.toDate ? gunStr(b.olusturma.toDate()) : gunStr(new Date()));
+    const bas = borcBas;
     const idler = new Set(bor.map((b) => b.id));
     const odeme = {}; for (const k of kayitlar) if (k.tur === "odeme" && idler.has(k.borcId)) odeme[k.tarih] = (odeme[k.tarih] || 0) + k.tutar;
     const ekle = {}; for (const b of bor) { const t = bas(b); ekle[t] = (ekle[t] || 0) + b.toplam; }
@@ -264,12 +269,12 @@
 
   // planlı ödemelerle bugünden sonrası (kesik çizgi)
   function gelecekSerisi(sonDeger) {
-    const bg = bugun(), plan = {};
-    for (const b of borclar) if (b.yon === "borc") for (const p of planlar(b)) if (p.tarih > bg) plan[p.tarih] = (plan[p.tarih] || 0) + p.tutar;
-    const tarihler = Object.keys(plan).sort(); if (!tarihler.length) return [];
+    const bg = bugun(), plan = {}, yeni = {};
+    for (const b of borclar) if (b.yon === "borc") { for (const p of planlar(b)) if (p.tarih > bg) plan[p.tarih] = (plan[p.tarih] || 0) + p.tutar; if (!aktif(b)) yeni[borcBas(b)] = (yeni[borcBas(b)] || 0) + b.kalan; }
+    const tarihler = Object.keys(plan).concat(Object.keys(yeni)).sort(); if (!tarihler.length) return [];
     const out = []; let v = sonDeger; const d = new Date(bg + "T00:00:00"); d.setDate(d.getDate() + 1);
     const son = tarihler[tarihler.length - 1];
-    for (let k = 0; k < 800; k++, d.setDate(d.getDate() + 1)) { const t = gunStr(d); if (t > son) break; v = Math.max(0, Math.round((v - (plan[t] || 0)) * 100) / 100); out.push({ t, v, plan: plan[t] || 0, gelecek: true }); }
+    for (let k = 0; k < 800; k++, d.setDate(d.getDate() + 1)) { const t = gunStr(d); if (t > son) break; v = Math.max(0, Math.round((v + (yeni[t] || 0) - (plan[t] || 0)) * 100) / 100); out.push({ t, v, plan: plan[t] || 0, yeni: yeni[t] || 0, gelecek: true }); }
     return out;
   }
 
@@ -279,7 +284,7 @@
     if (gecmis.length === 1) gecmis.unshift({ ...gecmis[0], ode: 0, yeni: 0 });
     const gelecek = gecmis.length ? gelecekSerisi(gecmis[gecmis.length - 1].v) : [];
     const seri = gecmis.concat(gelecek), gn = gecmis.length;
-    if (!seri.length) { kutu.append(el("div", "ks-bos", "Borç eklediğinde toplam borcun burada gün gün çizilir.")); $("ksBorcGrafikNot").textContent = ""; return; }
+    if (!seri.length) { kutu.append(el("div", "ks-bos", borclar.some((b) => b.yon === "borc" && !aktif(b)) ? "Şu an aktif borç yok. İleri tarihli borçların günü gelince burada görünür." : "Borç eklediğinde toplam borcun burada gün gün çizilir.")); $("ksBorcGrafikNot").textContent = ""; return; }
     const W = kutu.clientWidth || 600, H = kutu.clientHeight || 240, sol = 62, ust = 10, alt = 26;
     const n = seri.length; const max = yukari(Math.max(...seri.map((p) => p.v)) * 1.05);
     const X = (i) => sol + (i * (W - sol - 8)) / (n - 1), Y = (v) => ust + (H - ust - alt) * (1 - v / max);
@@ -292,8 +297,8 @@
     if (gelecek.length) {
       const gy = seri.slice(gn - 1).map((p, k) => `${k ? "L" : "M"}${X(gn - 1 + k).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ");
       svg.append(svgEl("path", { d: gy, fill: "none", stroke: renk, "stroke-width": 2, "stroke-dasharray": "6 5", "stroke-opacity": "0.8" }));
-      const ayrac = svgEl("text", { x: X(gn - 1) + 6, y: ust + 12 }); ayrac.textContent = "planlanan →"; svg.append(ayrac);
-      seri.forEach((p, i) => { if (p.plan) svg.append(svgEl("circle", { cx: X(i), cy: Y(p.v), r: 3.5, fill: "var(--surface)", stroke: renk, "stroke-width": 2 })); });
+      const ayrac = svgEl("text", { x: X(gn - 1) + 6, y: ust + 12 }); ayrac.textContent = "ileri tarihli →"; svg.append(ayrac);
+      seri.forEach((p, i) => { if (p.plan || (p.gelecek && p.yeni)) svg.append(svgEl("circle", { cx: X(i), cy: Y(p.v), r: 3.5, fill: "var(--surface)", stroke: renk, "stroke-width": 2 })); });
     }
     const etiketSay = Math.min(n, Math.max(2, Math.floor((W - sol) / 90)));
     for (let k = 0; k < etiketSay; k++) { const i = Math.round((k * (n - 1)) / Math.max(1, etiketSay - 1)); const t = svgEl("text", { x: X(i), y: H - 6, "text-anchor": k === 0 ? "start" : k === etiketSay - 1 ? "end" : "middle" }); t.textContent = kisaTarih(seri[i].t); svg.append(t); }
@@ -311,15 +316,16 @@
       imlecCizgi.setAttribute("x1", X(i)); imlecCizgi.setAttribute("x2", X(i)); imlecCizgi.setAttribute("visibility", "visible");
       imlecNokta.setAttribute("cx", X(i)); imlecNokta.setAttribute("cy", Y(p.v)); imlecNokta.setAttribute("visibility", "visible");
       ip.innerHTML = ""; ip.append(el("div", null, kisaTarih(p.t)), el("b", null, tl(p.v)));
-      if (p.gelecek) ip.append(el("div", "ks-alt", p.plan ? `Planlı ödeme: ${tl(p.plan)}` : "Planlanan"));
-      if (p.ode) ip.append(el("div", "ks-alt", `Ödenen: ${tl(p.ode)}`)); if (p.yeni) ip.append(el("div", "ks-alt", `Yeni borç: ${tl(p.yeni)}`));
+      if (p.gelecek && !p.plan && !p.yeni) ip.append(el("div", "ks-alt", "İleri tarih"));
+      if (p.plan) ip.append(el("div", "ks-alt", `Planlı ödeme: ${tl(p.plan)}`));
+      if (p.ode) ip.append(el("div", "ks-alt", `Ödenen: ${tl(p.ode)}`)); if (p.yeni) ip.append(el("div", "ks-alt", `${p.gelecek ? "Eklenecek borç" : "Yeni borç"}: ${tl(p.yeni)}`));
       ip.style.display = "block"; ip.style.left = (X(i) / W) * 100 + "%"; ip.style.top = (Y(p.v) / H) * 100 + "%";
     };
     const gizle = () => { ip.style.display = "none"; imlecCizgi.setAttribute("visibility", "hidden"); imlecNokta.setAttribute("visibility", "hidden"); };
     hedef.addEventListener("pointermove", (e) => goster(e.clientX)); hedef.addEventListener("pointerdown", (e) => goster(e.clientX)); hedef.addEventListener("pointerleave", gizle);
     const ilk = gecmis[0].v, fark = son.v - ilk;
     $("ksBorcGrafikNot").textContent = `Şu an ${tl(son.v)}.` + (Math.abs(fark) < 0.01 ? "" : ` Bu aralıkta ${fark < 0 ? `${tl(-fark)} azaldı` : `${tl(fark)} arttı`}.`)
-      + (gelecek.length ? ` Planlı ödemelerle ${uzunTarih(gelecek[gelecek.length - 1].t)} tarihinde ${tl(gelecek[gelecek.length - 1].v)} kalacak.` : "");
+      + (gelecek.length ? ` İleri tarihlilerle ${uzunTarih(gelecek[gelecek.length - 1].t)} tarihinde ${tl(gelecek[gelecek.length - 1].v)} olacak.` : "");
   }
 
   function cubukCiz() {

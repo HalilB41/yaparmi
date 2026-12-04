@@ -164,9 +164,8 @@
           <form id="ksBorcForm" class="ks-form" autocomplete="off" style="margin-top:10px">
             <input id="ksBAd" class="ks-genis" type="text" maxlength="60" placeholder="Kime / kimden (ör. Kredi kartı, Alihan)" required />
             <input id="ksBTutar" class="ks-genis" type="number" min="0.01" step="0.01" placeholder="Tutar ₺" required />
-            <div class="ks-not ks-genis">İstersen ileri tarihli bir ödeme de planla (sonra kartından daha fazlasını ekleyebilirsin):</div>
-            <input id="ksBPlanTarih" type="date" aria-label="Planlı ödeme tarihi" />
-            <input id="ksBPlanTutar" type="number" min="0.01" step="0.01" placeholder="Planlı ödeme ₺" />
+            <label class="ks-not ks-genis" for="ksBTarih">Hangi tarihte borcuna eklensin? İleri bir tarih seçersen o güne kadar toplamda görünmez, günü gelince kendiliğinden eklenir.</label>
+            <input id="ksBTarih" class="ks-genis" type="date" />
             <button class="ks-btn ana ks-genis" type="submit" id="ksBorcEkleBtn">Borç ekle</button>
           </form>
         </section>
