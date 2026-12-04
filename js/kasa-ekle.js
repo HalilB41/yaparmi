@@ -60,6 +60,24 @@
     return { tur: "harcama", tutar, kategori: gider ? gider[0] : "diger", katAd: gider ? gider[1] : "Diğer", not };
   }
 
+  // ---------- uygulama olarak yükleme ----------
+  const uygulamada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/kasa-ekle-sw.js", { scope: "/kasa-ekle" }).catch(() => { /* yerelde olmayabilir */ });
+  let yukleOlayi = null;
+  function yukleCiz() {
+    const kutu = $("yukleKutu");
+    if (uygulamada) { kutu.classList.add("gizli"); return; }
+    kutu.classList.remove("gizli");
+    $("yukleBtn").classList.toggle("gizli", !yukleOlayi);
+    $("yukleNot").textContent = yukleOlayi
+      ? "Ana ekrana ayrı bir uygulama olarak gelir, tarayıcı çubuğu olmadan açılır."
+      : "Chrome'da sağ üstteki ⋮ menüsünden \"Uygulamayı yükle\" (ya da \"Ana ekrana ekle\" → \"Yükle\") seç. \"Kısayol oluştur\"u değil, Yükle'yi seç.";
+  }
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); yukleOlayi = e; yukleCiz(); });
+  addEventListener("appinstalled", () => { yukleOlayi = null; $("yukleNot").textContent = "Yüklendi. Ana ekrandaki ₺ ikonundan aç."; $("yukleBtn").classList.add("gizli"); });
+  $("yukleBtn").addEventListener("click", async () => { if (!yukleOlayi) return; yukleOlayi.prompt(); try { await yukleOlayi.userChoice; } catch { /* yok */ } yukleOlayi = null; yukleCiz(); });
+  yukleCiz();
+
   let kok = null, kayitlar = [], borclar = [];
 
   // ---------- giriş: admin olmalı ----------

@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-title" content="Hızlı ekle" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/kasa-ekle.webmanifest" />
-  <link rel="apple-touch-icon" href="/images/ikon-192.png" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/images/kasa-192.png" />
+  <link rel="icon" type="image/png" href="/images/kasa-192.png" />
   <script>
     // Sadece Kasa'dan "bu telefonu tanıt" denmiş cihazda açılır.
     (function () { var ok = false; try { ok = !!localStorage.getItem("yaparmi_kasa_cihaz"); } catch (e) {} if (!ok) location.replace("/"); })();
@@ -46,6 +46,8 @@
     .bildirim { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--kutu2); border: 1px solid var(--cizgi); padding: 10px 16px; border-radius: 12px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
     .bildirim.acik { opacity: 1; }
     a { color: var(--soluk); }
+    .yukle { background: var(--kutu); border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .yukle button { padding: 13px; }
   </style>
 </head>
 <body>
@@ -69,6 +71,10 @@
         Borç azaltmak için: <code>borç kredi kartı 5000</code>
       </div>
       <div id="liste" class="liste"></div>
+      <div id="yukleKutu" class="yukle gizli">
+        <button id="yukleBtn" type="button" class="gizli">Uygulama olarak yükle</button>
+        <div id="yukleNot" class="ornek"></div>
+      </div>
       <a href="/kasa" id="kasaLink" style="font-size:13px">Kasa'nın tamamı (Kâhin kodu gerekir)</a>
     </div>
   </main>
