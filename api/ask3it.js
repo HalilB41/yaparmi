@@ -5,7 +5,7 @@
 export const maxDuration = 60;
 import { timingSafeEqual, createHash } from "node:crypto";
 
-const SIFRE = process.env.UCIT_SIFRE || "749749";
+const SIFRE = process.env.UCIT_SIFRE || "123";
 function sifreDogru(s) {
   if (typeof s !== "string" || !s) return false;
   const a = createHash("sha256").update(s.trim()).digest(), b = createHash("sha256").update(SIFRE).digest();

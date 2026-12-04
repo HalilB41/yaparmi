@@ -24,6 +24,8 @@
     .grup-sifre { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
     .grup-sifre input { flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; letter-spacing: .15em; }
     .grup-sifre button { padding: 9px 14px; border-radius: 12px; border: 0; background: var(--accent, #ff7a1a); color: #111; font-weight: 800; cursor: pointer; }
+    #panel-trivia.uc-kilit .bot-switch, #panel-trivia.uc-kilit #ask-form, #panel-trivia.uc-kilit .answer-box,
+    #panel-trivia.uc-kilit .ask-chips, #panel-trivia.uc-kilit .oracle-foot { display: none !important; }
     .grup-sifre .grup-hata { width: 100%; color: #f87171; font-size: 13px; font-weight: 700; }
   `;
   document.head.append(stil);
@@ -41,24 +43,28 @@
   const cipler = [...kart.querySelectorAll(".ask-chip")], ciplerAsil = cipler.map((c) => c.textContent);
   const CIP3 = ["Mert para yatırır mı?", "İbo telefonları satabilir mi?", "Kurban Bayburt'ta kalır mı?", "Mert lig atlar mı?", "İbo lab'ı maxlar mı?", "Kurban İbo'yu affeder mi?"];
 
+  let kilitli = false; // 3it'e basıldı ama şifre girilmedi: soru alanı tamamen gizli
   function ciz() {
-    kutu.querySelectorAll(".grup-btn").forEach((b) => b.classList.toggle("active", b.dataset.grup === grup));
+    const gorunen = kilitli ? "3it" : grup;
+    kutu.querySelectorAll(".grup-btn").forEach((b) => b.classList.toggle("active", b.dataset.grup === gorunen));
+    kart.classList.toggle("uc-kilit", kilitli);
     const uc = grup === "3it";
     botSecici.hidden = uc;
     if (ad) ad.textContent = uc ? "Kâhin Kanzi · 3it" : adAsil;
     if (input) input.placeholder = uc ? "Mert para yatırır mı?" : phAsil;
     cipler.forEach((c, i) => { c.textContent = uc ? CIP3[i % CIP3.length] : ciplerAsil[i]; });
   }
-  function grupSec(g) { grup = g; yaz(GRUP_KEY, g); sifreForm.hidden = true; ciz(); }
+  function grupSec(g) { grup = g; kilitli = false; yaz(GRUP_KEY, g); sifreForm.hidden = true; ciz(); }
 
   kutu.addEventListener("click", (e) => {
     const b = e.target.closest(".grup-btn"); if (!b) return;
     if (b.dataset.grup === "aezakmi") return grupSec("aezakmi");
     if (oku(SIFRE_KEY)) return grupSec("3it");
+    kilitli = true; ciz();
     sifreForm.hidden = false; sifreForm.querySelector(".grup-hata").hidden = true;
     const i = sifreForm.querySelector("input"); i.value = ""; i.focus();
   });
-  sifreForm.querySelector("[data-iptal]").addEventListener("click", () => { sifreForm.hidden = true; });
+  sifreForm.querySelector("[data-iptal]").addEventListener("click", () => grupSec("aezakmi"));
   sifreForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const i = sifreForm.querySelector("input"), hata = sifreForm.querySelector(".grup-hata"), sifre = i.value.trim();
