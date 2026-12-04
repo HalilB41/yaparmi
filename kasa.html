@@ -62,6 +62,11 @@
     .ks-borc-ust b { font-size: 16px; }
     .ks-borc .ks-alt { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
     .ks-borc-alt { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .ks-plan { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .ks-plan-satir { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; padding: 5px 8px; border-radius: 8px; background: var(--surface-3); }
+    .ks-plan-satir span:first-child { color: var(--muted); }
+    .ks-plan-form { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .ks-plan-form input { flex: 1; min-width: 120px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-3); color: var(--text); font: inherit; }
     .ks-rozet { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--surface-3); }
     .ks-rozet.gec { background: #7f1d1d; color: #fecaca; } .ks-rozet.yakin { background: #78350f; color: #fde68a; } .ks-rozet.odendi { background: #14532d; color: #bbf7d0; }
     .ks-bos { color: var(--muted); text-align: center; padding: 18px; }
@@ -159,6 +164,9 @@
           <form id="ksBorcForm" class="ks-form" autocomplete="off" style="margin-top:10px">
             <input id="ksBAd" class="ks-genis" type="text" maxlength="60" placeholder="Kime / kimden (ör. Kredi kartı, Alihan)" required />
             <input id="ksBTutar" class="ks-genis" type="number" min="0.01" step="0.01" placeholder="Tutar ₺" required />
+            <div class="ks-not ks-genis">İstersen ileri tarihli bir ödeme de planla (sonra kartından daha fazlasını ekleyebilirsin):</div>
+            <input id="ksBPlanTarih" type="date" aria-label="Planlı ödeme tarihi" />
+            <input id="ksBPlanTutar" type="number" min="0.01" step="0.01" placeholder="Planlı ödeme ₺" />
             <button class="ks-btn ana ks-genis" type="submit" id="ksBorcEkleBtn">Borç ekle</button>
           </form>
         </section>

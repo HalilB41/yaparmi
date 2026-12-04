@@ -93,9 +93,34 @@
     $("kapi").classList.add("gizli"); $("icerik").classList.remove("gizli");
     const ayBasi = bugun().slice(0, 8) + "01";
     kok.collection("kayit").where("tarih", ">=", ayBasi).onSnapshot((s) => { kayitlar = s.docs.map((d) => ({ id: d.id, ...d.data() })); ciz(); }, hata);
-    kok.collection("borc").onSnapshot((s) => { borclar = s.docs.map((d) => ({ id: d.id, ...d.data() })); ciz(); }, hata);
+    kok.collection("borc").onSnapshot((s) => { borclar = s.docs.map((d) => ({ id: d.id, ...d.data() })); ciz(); planUygula(); }, hata);
     setTimeout(() => $("giris").focus(), 50);
   });
+  // Kasa'da planlanan ileri tarihli ödemelerin günü geldiyse gerçek ödemeye çevir (kasa.js ile aynı mantık).
+  const planlar = (b) => (Array.isArray(b.plan) ? b.plan : []).slice().sort((x, y) => (x.tarih < y.tarih ? -1 : 1));
+  const isleniyor = new Set();
+  async function planUygula() {
+    const bg = bugun();
+    for (const b of borclar) {
+      if (!planlar(b).some((p) => p.tarih <= bg) || isleniyor.has(b.id)) continue;
+      isleniyor.add(b.id);
+      const ref = kok.collection("borc").doc(b.id);
+      const yaz = (taze, yazici) => {
+        let kalan = taze.kalan;
+        for (const p of planlar(taze).filter((q) => q.tarih <= bg)) {
+          const m = Math.round(Math.min(p.tutar, Math.max(0, kalan)) * 100) / 100; if (!(m > 0)) continue;
+          kalan = Math.round((kalan - m) * 100) / 100;
+          yazici.set(kok.collection("kayit").doc(), { tur: taze.yon === "borc" ? "odeme" : "tahsil", tutar: m, kategori: "borc", borcId: b.id, tarih: p.tarih, not: taze.ad, planli: true, olusturma: firebase.firestore.FieldValue.serverTimestamp() });
+        }
+        yazici.update(ref, { kalan, plan: planlar(taze).filter((p) => p.tarih > bg) });
+      };
+      try {
+        if (db.runTransaction) await db.runTransaction(async (tx) => { const s = await tx.get(ref); if (s.exists) yaz(s.data(), tx); });
+        else { const batch = db.batch(); yaz(b, batch); await batch.commit(); }
+      } catch (e) { hata(e); }
+      isleniyor.delete(b.id);
+    }
+  }
   function hata(e) { console.warn(e); bildir(String(e && e.code).includes("permission") ? "Erişim reddedildi (Firebase kuralları?)" : "Bağlantı hatası"); }
 
   let bt = null;
