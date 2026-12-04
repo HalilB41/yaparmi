@@ -63,9 +63,8 @@
   $("ksBorcForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const toplam = Math.round(parseFloat($("ksBTutar").value) * 100) / 100; if (!(toplam > 0)) return;
-    const taksit = Math.max(0, Math.round((parseFloat($("ksBTaksit").value) || 0) * 100) / 100), gun = Math.min(31, Math.max(0, parseInt($("ksBGun").value, 10) || 0));
-    await kok.collection("borc").add({ yon, ad: $("ksBAd").value.trim().slice(0, 60), toplam, kalan: toplam, taksit, gun, baslangic: bugun(), olusturma: firebase.firestore.FieldValue.serverTimestamp() }).catch(hata);
-    ["ksBAd", "ksBTutar", "ksBTaksit", "ksBGun"].forEach((i) => ($(i).value = ""));
+    await kok.collection("borc").add({ yon, ad: $("ksBAd").value.trim().slice(0, 60), toplam, kalan: toplam, baslangic: bugun(), olusturma: firebase.firestore.FieldValue.serverTimestamp() }).catch(hata);
+    ["ksBAd", "ksBTutar"].forEach((i) => ($(i).value = ""));
   });
   $("ksCsv").onclick = () => {
     const ak = seciliAy(), satir = [["Tarih", "Tür", "Kategori", "Tutar", "Not"]];
@@ -77,7 +76,7 @@
   async function borcOde(b, miktar) {
     miktar = Math.round(Math.min(miktar, b.kalan) * 100) / 100; if (!(miktar > 0)) return;
     const batch = db.batch(), kRef = kok.collection("kayit").doc();
-    batch.set(kRef, { tur: b.yon === "borc" ? "odeme" : "tahsil", tutar: miktar, kategori: "borc", borcId: b.id, tarih: bugun(), not: `${b.yon === "borc" ? "Ödeme" : "Tahsilat"}: ${b.ad}`, olusturma: firebase.firestore.FieldValue.serverTimestamp() });
+    batch.set(kRef, { tur: b.yon === "borc" ? "odeme" : "tahsil", tutar: miktar, kategori: "borc", borcId: b.id, tarih: bugun(), not: b.ad, olusturma: firebase.firestore.FieldValue.serverTimestamp() });
     batch.update(kok.collection("borc").doc(b.id), { kalan: Math.round((b.kalan - miktar) * 100) / 100 });
     await batch.commit().catch(hata);
   }
@@ -89,22 +88,21 @@
     $("ksAyAd").textContent = `${AYLAR[ay.getMonth()]} ${ay.getFullYear()}`;
     let gelir = 0, gider = 0; const kat = {};
     for (const k of bu) {
-      if (k.tur === "gelir" || k.tur === "tahsil") gelir += k.tutar;
-      else { gider += k.tutar; const key = k.tur === "odeme" ? "borc" : k.kategori; kat[key] = (kat[key] || 0) + k.tutar; }
+      if (k.tur === "odeme" || k.tur === "tahsil") continue; // borç azaltma gelir/gidere sayılmaz
+      if (k.tur === "gelir") gelir += k.tutar;
+      else { gider += k.tutar; kat[k.kategori] = (kat[k.kategori] || 0) + k.tutar; }
     }
     $("ksGelir").textContent = tl(gelir); $("ksGider").textContent = tl(gider);
     const kalan = gelir - gider; $("ksKalan").textContent = tl(kalan); $("ksKalan").className = kalan >= 0 ? "ks-iyi" : "ks-kotu";
     const acikBorc = borclar.filter((b) => b.yon === "borc" && b.kalan > 0), acikAlacak = borclar.filter((b) => b.yon === "alacak" && b.kalan > 0);
     $("ksBorcTop").textContent = tl(acikBorc.reduce((a, b) => a + b.kalan, 0));
     $("ksAlacakTop").textContent = tl(acikAlacak.reduce((a, b) => a + b.kalan, 0));
-    const odenen = (b) => bu.filter((k) => k.borcId === b.id).reduce((a, k) => a + k.tutar, 0);
-    $("ksBuAyOde").textContent = tl(acikBorc.reduce((a, b) => a + Math.max(0, Math.min(b.kalan, (b.taksit || b.kalan) - odenen(b))), 0));
 
     // hareketler
     const liste = $("ksListe"); liste.innerHTML = "";
     if (!bu.length) liste.append(el("div", "ks-bos", "Bu ay kayıt yok."));
     for (const k of bu) {
-      const s = el("div", "ks-satir"), kb = k.kategori === "borc" ? [null, "", k.tur === "odeme" ? "Borç ödemesi" : "Tahsilat"] : katBul(k.tur, k.kategori) || [null, "", k.kategori];
+      const s = el("div", "ks-satir"), kb = k.kategori === "borc" ? [null, "", k.tur === "odeme" ? "Borç azaltıldı" : "Alacak tahsil edildi"] : katBul(k.tur, k.kategori) || [null, "", k.kategori];
       const orta = el("div"); orta.append(el("div", null, k.not || kb[2]), el("div", "ks-alt", `${k.tarih.split("-").reverse().join(".")} · ${kb[2]}`));
       const arti = k.tur === "gelir" || k.tur === "tahsil";
       const sil = el("button", "ks-sil", "Sil"); sil.title = "Sil";
@@ -114,7 +112,7 @@
         const b = k.borcId && borclar.find((x) => x.id === k.borcId); if (b) batch.update(kok.collection("borc").doc(b.id), { kalan: Math.round((b.kalan + k.tutar) * 100) / 100 });
         await batch.commit().catch(hata);
       };
-      s.append(orta, el("div", "ks-tutar " + (arti ? "ks-iyi" : "ks-kotu"), (arti ? "+" : "−") + tl(k.tutar)), sil);
+      s.append(orta, el("div", "ks-tutar " + (k.kategori === "borc" ? "" : arti ? "ks-iyi" : "ks-kotu"), (k.kategori === "borc" ? "" : arti ? "+" : "−") + tl(k.tutar)), sil);
       liste.append(s);
     }
 
@@ -133,23 +131,19 @@
 
     // borçlar
     const bd = $("ksBorclar"); bd.innerHTML = "";
-    const gun = simdi.getDate(), buAy = ak === `${simdi.getFullYear()}-${String(simdi.getMonth() + 1).padStart(2, "0")}`;
-    const goster = borclar.filter((b) => b.yon === yon).sort((a, b) => (b.kalan > 0) - (a.kalan > 0) || (a.gun || 99) - (b.gun || 99));
+    const goster = borclar.filter((b) => b.yon === yon).sort((a, b) => (b.kalan > 0) - (a.kalan > 0) || b.kalan - a.kalan);
     if (!goster.length) bd.append(el("div", "ks-bos", yon === "borc" ? "Kayıtlı borç yok. Aşağıdan ekle." : "Sana borçlu kimse yok. Aşağıdan ekle."));
     for (const b of goster) {
       const kart = el("div", "ks-borc"), ust = el("div", "ks-borc-ust");
       ust.append(el("b", null, b.ad), el("span", "ks-tutar " + (b.kalan > 0 ? (yon === "borc" ? "ks-kotu" : "ks-iyi") : ""), `${tl(b.kalan)} kaldı`));
       kart.append(ust);
-      const odBuAy = odenen(b), taksitTamam = b.taksit > 0 && odBuAy >= Math.min(b.taksit, b.kalan + odBuAy);
-      const alt = el("div", "ks-alt", `Toplam ${tl(b.toplam)}${b.taksit ? ` · aylık ${tl(b.taksit)}` : ""}${b.gun ? ` · her ayın ${b.gun}'i` : ""}`);
+      const alt = el("div", "ks-alt", `İlk tutar ${tl(b.toplam)}`);
       if (b.kalan <= 0) alt.append(" ", el("span", "ks-rozet odendi", "kapandı"));
-      else if (b.gun && buAy) { if (taksitTamam) alt.append(" ", el("span", "ks-rozet odendi", "bu ay ödendi")); else if (gun > b.gun) alt.append(" ", el("span", "ks-rozet gec", `${gun - b.gun} gün gecikti`)); else if (b.gun - gun <= 3) alt.append(" ", el("span", "ks-rozet yakin", b.gun === gun ? "bugün" : `${b.gun - gun} gün kaldı`)); }
       kart.append(alt);
       const bar = el("div", "ks-bar"), i = el("i"); i.style.width = Math.min(100, ((b.toplam - b.kalan) / b.toplam) * 100) + "%"; if (yon === "alacak") i.style.background = "#22c55e"; bar.append(i); kart.append(bar);
       const dugmeler = el("div", "ks-borc-alt");
       if (b.kalan > 0) {
-        if (b.taksit > 0) { const t = el("button", "ks-btn kucuk ana", `${yon === "borc" ? "Taksit öde" : "Taksit al"} (${tl(Math.min(b.taksit, b.kalan))})`); t.onclick = () => borcOde(b, b.taksit); dugmeler.append(t); }
-        const s = el("button", "ks-btn kucuk", yon === "borc" ? "Tutar öde…" : "Tutar al…"); s.onclick = () => { const v = parseFloat(String(prompt(`Ne kadar? (kalan ${tl(b.kalan)})`, "") || "").replace(",", ".")); if (v > 0) borcOde(b, v); }; dugmeler.append(s);
+        const s = el("button", "ks-btn kucuk ana", yon === "borc" ? "Azalt" : "Tahsil et"); s.onclick = () => { const v = parseFloat(String(prompt(`Ne kadar? (kalan ${tl(b.kalan)})`, "") || "").replace(",", ".")); if (v > 0) borcOde(b, v); }; dugmeler.append(s);
         const h = el("button", "ks-btn kucuk", "Hepsini kapat"); h.onclick = () => { if (confirm(`${tl(b.kalan)} tek seferde kapatılsın mı?`)) borcOde(b, b.kalan); }; dugmeler.append(h);
       }
       const sil = el("button", "ks-btn kucuk", "Sil"); sil.onclick = async () => { if (confirm(`"${b.ad}" silinsin mi? Ödeme kayıtları hareketlerde kalır.`)) await kok.collection("borc").doc(b.id).delete().catch(hata); }; dugmeler.append(sil);
@@ -201,8 +195,9 @@
     const seri = borcSerisi();
     if (!seri.length) { kutu.append(el("div", "ks-bos", "Borç eklediğinde toplam borcun burada gün gün çizilir.")); $("ksBorcGrafikNot").textContent = ""; return; }
     const W = kutu.clientWidth || 600, H = kutu.clientHeight || 240, sol = 62, ust = 10, alt = 26;
-    const max = yukari(Math.max(...seri.map((p) => p.v)) * 1.05), n = seri.length;
-    const X = (i) => sol + (n === 1 ? (W - sol) / 2 : (i * (W - sol - 8)) / (n - 1)), Y = (v) => ust + (H - ust - alt) * (1 - v / max);
+    let n = seri.length; const max = yukari(Math.max(...seri.map((p) => p.v)) * 1.05);
+    if (n === 1) { seri.unshift({ ...seri[0], ode: 0, yeni: 0 }); n = 2; }
+    const X = (i) => sol + (i * (W - sol - 8)) / (n - 1), Y = (v) => ust + (H - ust - alt) * (1 - v / max);
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Toplam borç grafiği" });
     eksen(svg, W, H, sol, ust, alt, max);
     const renk = vurgu();
@@ -231,13 +226,13 @@
     const gizle = () => { ip.style.display = "none"; imlecCizgi.setAttribute("visibility", "hidden"); imlecNokta.setAttribute("visibility", "hidden"); };
     hedef.addEventListener("pointermove", (e) => goster(e.clientX)); hedef.addEventListener("pointerdown", (e) => goster(e.clientX)); hedef.addEventListener("pointerleave", gizle);
     const ilk = seri[0].v, fark = son.v - ilk;
-    $("ksBorcGrafikNot").textContent = `Şu an ${tl(son.v)}. Bu aralıkta ${fark <= 0 ? `${tl(-fark)} azaldı` : `${tl(fark)} arttı`}.`;
+    $("ksBorcGrafikNot").textContent = `Şu an ${tl(son.v)}.` + (Math.abs(fark) < 0.01 ? "" : ` Bu aralıkta ${fark < 0 ? `${tl(-fark)} azaldı` : `${tl(fark)} arttı`}.`);
   }
 
   function cubukCiz() {
     const kutu = $("ksGunlukGrafik"); kutu.innerHTML = "";
     const ak = seciliAy(), gunSay = new Date(ay.getFullYear(), ay.getMonth() + 1, 0).getDate(), deger = Array(gunSay).fill(0);
-    for (const k of kayitlar) if (ayAnahtar(k.tarih || "") === ak && k.tur !== "gelir" && k.tur !== "tahsil") deger[+k.tarih.slice(8, 10) - 1] += k.tutar;
+    for (const k of kayitlar) if (ayAnahtar(k.tarih || "") === ak && k.tur === "harcama") deger[+k.tarih.slice(8, 10) - 1] += k.tutar;
     const top = deger.reduce((a, b) => a + b, 0), dolu = deger.filter((v) => v > 0).length;
     $("ksGunlukNot").textContent = top ? `harcama yapılan günlerde ortalama ${tl(Math.round(top / Math.max(1, dolu)))}` : "";
     const W = kutu.clientWidth || 600, H = kutu.clientHeight || 240, sol = 62, ust = 10, alt = 26;
