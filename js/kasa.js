@@ -33,7 +33,20 @@
   // oturum açık değilse (çıkış yapılmış) 8 sn sonra çık
   setTimeout(() => { if (!acildi) { const p = window.YaparmiAuth.getProfile(); if (!p || p.rol !== "admin") git(); } }, 8000);
 
+  // ---------- telefon kısayolu (kasa-ekle.html) ----------
+  function kisayolCiz() {
+    let acik = false; try { acik = !!localStorage.getItem("yaparmi_kasa_cihaz"); } catch { /* yok */ }
+    $("ksKisayolDurum").textContent = acik
+      ? "Bu cihazda açık. Hızlı ekle sayfasını açıp tarayıcı menüsünden \"Ana ekrana ekle\" de, sonra ikondan \"yemek 100\" gibi yazarak ekle. Sayfa yine sadece senin admin hesabınla çalışır."
+      : "Kapalı. Açarsan bu cihazda Kâhin kodu yazmadan, ana ekrandaki ikondan hızlıca gider/gelir girebilirsin. Sadece kendi telefonunda aç.";
+    $("ksKisayolAc").textContent = acik ? "Hızlı ekle'yi aç" : "Bu cihazda Hızlı ekle'yi aç";
+    $("ksKisayolKapat").classList.toggle("ks-gizli", !acik);
+  }
+  $("ksKisayolAc").onclick = () => { try { localStorage.setItem("yaparmi_kasa_cihaz", String(Date.now())); } catch { /* yok */ } location.href = "/kasa-ekle"; };
+  $("ksKisayolKapat").onclick = () => { try { localStorage.removeItem("yaparmi_kasa_cihaz"); } catch { /* yok */ } kisayolCiz(); };
+
   function basla() {
+    kisayolCiz();
     $("ksKapi").classList.add("ks-gizli"); $("ksSayfa").classList.remove("ks-gizli");
     $("ksTarih").value = bugun(); katDoldur();
     kok.onSnapshot((s) => { butce = (s.exists && +s.data().butce) || 0; if (butce) $("ksButce").value = butce; ciz(); }, hata);

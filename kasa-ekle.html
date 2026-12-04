@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Hızlı ekle</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#06070d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Hızlı ekle" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/kasa-ekle.webmanifest" />
+  <link rel="apple-touch-icon" href="/images/ikon-192.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <script>
+    // Sadece Kasa'dan "bu telefonu tanıt" denmiş cihazda açılır.
+    (function () { var ok = false; try { ok = !!localStorage.getItem("yaparmi_kasa_cihaz"); } catch (e) {} if (!ok) location.replace("/"); })();
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #06070d; --kutu: #141729; --kutu2: #1c2036; --cizgi: #2a2f4a; --yazi: #eef0ff; --soluk: #8b90ad; --vurgu: #ff7a1a; --iyi: #22c55e; --kotu: #f87171; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--yazi); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 520px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 24px; min-height: 100dvh; display: flex; flex-direction: column; gap: 14px; }
+    .gizli { display: none !important; }
+    .kapi { flex: 1; display: grid; place-items: center; color: var(--soluk); }
+    h1 { font-size: 20px; margin: 4px 0 0; }
+    .ozet { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ozet div { background: var(--kutu); border: 1px solid var(--cizgi); border-radius: 14px; padding: 10px 12px; }
+    .ozet small { color: var(--soluk); display: block; font-size: 12.5px; font-weight: 600; }
+    .ozet b { font: 800 19px ui-monospace, "JetBrains Mono", monospace; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; min-width: 0; padding: 15px 14px; font-size: 18px; border-radius: 14px; border: 1px solid var(--cizgi); background: var(--kutu2); color: var(--yazi); }
+    input:focus { outline: 2px solid var(--vurgu); outline-offset: 1px; }
+    button { border: 0; border-radius: 14px; padding: 0 18px; font-weight: 800; font-size: 16px; background: var(--vurgu); color: #111; cursor: pointer; }
+    .onizle { min-height: 22px; color: var(--soluk); font-size: 14px; }
+    .onizle b { color: var(--yazi); }
+    .ornek { color: var(--soluk); font-size: 13px; line-height: 1.6; }
+    .ornek code { background: var(--kutu); padding: 1px 6px; border-radius: 6px; color: var(--yazi); }
+    .liste { display: flex; flex-direction: column; gap: 6px; }
+    .satir { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; background: var(--kutu); border-radius: 12px; padding: 9px 12px; }
+    .satir small { display: block; color: var(--soluk); font-size: 12.5px; }
+    .tutar { font: 800 15px ui-monospace, "JetBrains Mono", monospace; white-space: nowrap; }
+    .iyi { color: var(--iyi); } .kotu { color: var(--kotu); }
+    .geri { background: none; color: var(--soluk); padding: 4px; font-size: 13px; font-weight: 700; }
+    .bildirim { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--kutu2); border: 1px solid var(--cizgi); padding: 10px 16px; border-radius: 12px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
+    .bildirim.acik { opacity: 1; }
+    a { color: var(--soluk); }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="kapi" class="kapi">Kontrol ediliyor…</div>
+    <div id="icerik" class="gizli" style="display:contents">
+      <h1>Hızlı ekle</h1>
+      <div class="ozet">
+        <div><small>Bugün gider</small><b id="bugunGider" class="kotu">0 ₺</b></div>
+        <div><small>Bu ay gider</small><b id="ayGider" class="kotu">0 ₺</b></div>
+        <div><small>Bu ay gelir</small><b id="ayGelir" class="iyi">0 ₺</b></div>
+        <div><small>Toplam borç</small><b id="borcTop" class="kotu">0 ₺</b></div>
+      </div>
+      <form id="form" autocomplete="off">
+        <input id="giris" type="text" inputmode="text" enterkeyhint="send" placeholder="yemek 100" autofocus />
+        <button type="submit">Ekle</button>
+      </form>
+      <div id="onizle" class="onizle"></div>
+      <div class="ornek">
+        <code>yemek 100</code> <code>market 245 migros</code> <code>sigara 95</code> <code>maaş 25000</code><br />
+        Borç azaltmak için: <code>borç kredi kartı 5000</code>
+      </div>
+      <div id="liste" class="liste"></div>
+      <a href="/kasa" id="kasaLink" style="font-size:13px">Kasa'nın tamamı (Kâhin kodu gerekir)</a>
+    </div>
+  </main>
+  <div id="bildirim" class="bildirim"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/kasa-ekle.js"></script>
+</body>
+</html>
