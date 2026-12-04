@@ -38,7 +38,8 @@
     .ks-izgara { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
     @media (max-width: 860px) { .ks-izgara { grid-template-columns: 1fr; } }
     .ks-bolum { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
-    .ks-bolum h2 { font-size: 18px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ks-bolum h2 { font-size: 18px; margin: 0 0 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .ks-bolum h2 > span:first-child { white-space: nowrap; }
     .ks-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
     .ks-form input, .ks-form select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; }
     .ks-form .ks-genis { grid-column: 1 / -1; }
@@ -47,14 +48,14 @@
     .ks-sekme button.aktif, .ks-btn.ana { background: var(--neon, #ff7a1a); border-color: transparent; color: #111; }
     .ks-btn.kucuk { padding: 5px 9px; font-size: 13px; }
     .ks-liste { display: flex; flex-direction: column; gap: 6px; max-height: 460px; overflow: auto; }
-    .ks-satir { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); }
+    .ks-satir { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); }
     .ks-satir .ks-ikon { font-size: 20px; text-align: center; }
     .ks-satir .ks-alt { color: var(--muted); font-size: 12.5px; }
     .ks-satir .ks-tutar { font-family: "JetBrains Mono", monospace; font-weight: 800; white-space: nowrap; }
-    .ks-sil { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px; }
+    .ks-sil { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 12.5px; font-weight: 700; padding: 4px; }
     .ks-bar { height: 10px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
     .ks-bar i { display: block; height: 100%; border-radius: 6px; background: var(--neon, #ff7a1a); }
-    .ks-kat { display: grid; grid-template-columns: 120px 1fr 90px; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 14px; }
+    .ks-kat { display: grid; grid-template-columns: 110px 1fr 90px; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 14px; }
     .ks-kat span:last-child { text-align: right; font-family: "JetBrains Mono", monospace; }
     .ks-borc { padding: 12px; border-radius: 14px; background: var(--surface-2); margin-bottom: 8px; }
     .ks-borc-ust { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
@@ -65,15 +66,22 @@
     .ks-rozet.gec { background: #7f1d1d; color: #fecaca; } .ks-rozet.yakin { background: #78350f; color: #fde68a; } .ks-rozet.odendi { background: #14532d; color: #bbf7d0; }
     .ks-bos { color: var(--muted); text-align: center; padding: 18px; }
     .ks-not { color: var(--muted); font-size: 13px; }
+    #ksAralik button { padding: 5px 10px; font-size: 13px; }
+    .ks-grafik { position: relative; width: 100%; height: 240px; }
+    .ks-grafik svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .ks-grafik .ks-izgara-cizgi { stroke: var(--line); stroke-width: 1; }
+    .ks-grafik text { fill: var(--muted); font: 600 11px Manrope, sans-serif; }
+    .ks-ipucu { position: absolute; pointer-events: none; background: var(--surface-3); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -110%); display: none; z-index: 2; }
+    .ks-ipucu b { font-family: "JetBrains Mono", monospace; }
   </style>
 </head>
 <body>
-  <div id="ksKapi" class="ks-kapi"><div>🔒 Kontrol ediliyor…</div></div>
+  <div id="ksKapi" class="ks-kapi"><div>Kontrol ediliyor…</div></div>
 
   <main id="ksSayfa" class="ks ks-gizli">
     <div class="ks-ust">
       <div>
-        <span class="eyebrow"><i>🔒</i> Sadece sen görüyorsun</span>
+        <span class="eyebrow">Sadece sen görüyorsun</span>
         <h1>Kasa</h1>
         <div class="ks-not">Harcamalar, gelirler, borçlar ve alacaklar. Veriler senin hesabına kilitli; başka admin bile göremez.</div>
       </div>
@@ -93,32 +101,47 @@
       <div class="ks-kart"><small>Bu ay ödenecek</small><strong id="ksBuAyOde" class="ks-uyar">0 ₺</strong></div>
     </div>
 
+    <section class="ks-bolum">
+      <h2><span>Toplam borç</span>
+        <span class="ks-sekme" id="ksAralik" style="margin:0">
+          <button data-gun="30">30 gün</button><button data-gun="90" class="aktif">90 gün</button><button data-gun="365">1 yıl</button><button data-gun="0">Tümü</button>
+        </span>
+      </h2>
+      <div id="ksBorcGrafik" class="ks-grafik"></div>
+      <div class="ks-not" id="ksBorcGrafikNot"></div>
+    </section>
+
+    <section class="ks-bolum">
+      <h2><span>Günlük gider</span><span class="ks-not" id="ksGunlukNot"></span></h2>
+      <div id="ksGunlukGrafik" class="ks-grafik"></div>
+    </section>
+
     <div class="ks-izgara">
       <div>
         <section class="ks-bolum">
-          <h2>➕ Kayıt ekle</h2>
+          <h2>Kayıt ekle</h2>
           <div class="ks-sekme" id="ksTurSekme">
-            <button data-tur="harcama" class="aktif">💸 Harcama</button>
-            <button data-tur="gelir">💰 Gelir</button>
+            <button data-tur="harcama" class="aktif">Gider</button>
+            <button data-tur="gelir">Gelir</button>
           </div>
           <form id="ksKayitForm" class="ks-form" autocomplete="off">
             <input id="ksTutar" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Tutar ₺" required />
             <select id="ksKategori"></select>
             <input id="ksTarih" type="date" required />
-            <input id="ksNot" class="ks-genis" type="text" maxlength="120" placeholder="Not (ör. Popeyes, kira, maaş)" />
+            <input id="ksNot" class="ks-genis" type="text" maxlength="120" placeholder="Not (ör. market, kira, maaş)" />
             <button class="ks-btn ana ks-genis" type="submit">Kaydet</button>
           </form>
         </section>
 
         <section class="ks-bolum">
-          <h2><span>📒 Bu ayın hareketleri</span><button id="ksCsv" class="ks-btn kucuk" type="button">⬇ CSV</button></h2>
+          <h2><span>Bu ayın hareketleri</span><button id="ksCsv" class="ks-btn kucuk" type="button">CSV indir</button></h2>
           <div id="ksListe" class="ks-liste"></div>
         </section>
       </div>
 
       <div>
         <section class="ks-bolum">
-          <h2><span>📊 Gider dağılımı</span><span class="ks-not" id="ksButceYazi"></span></h2>
+          <h2><span>Gider dağılımı</span><span class="ks-not" id="ksButceYazi"></span></h2>
           <div id="ksButceBar" class="ks-bar" style="margin-bottom:12px"><i style="width:0"></i></div>
           <div id="ksKatlar"></div>
           <form id="ksButceForm" class="ks-form" style="margin-top:10px" autocomplete="off">
@@ -128,7 +151,7 @@
         </section>
 
         <section class="ks-bolum">
-          <h2>🧾 Borçlar ve alacaklar</h2>
+          <h2>Borçlar ve alacaklar</h2>
           <div class="ks-sekme" id="ksBorcSekme">
             <button data-yon="borc" class="aktif">Benim borcum</button>
             <button data-yon="alacak">Bana borçlu</button>
