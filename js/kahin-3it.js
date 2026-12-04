@@ -11,7 +11,9 @@
   const SIFRE_KEY = "yaparmi_3it_sifre", GRUP_KEY = "yaparmi_kahin_grup";
   const oku = (k) => { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } };
   const yaz = (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch { /* yok */ } };
-  let grup = oku(GRUP_KEY) === "3it" && oku(SIFRE_KEY) ? "3it" : "aezakmi";
+  // Şifre hiçbir yerde saklanmaz: sayfa her açıldığında aezakmi ile başlar, 3it'e her girişte şifre sorulur.
+  yaz(SIFRE_KEY, ""); yaz(GRUP_KEY, "");
+  let grup = "aezakmi", sifreBellek = "";
   let sonIstekGrubu = null;
 
   // ---------- arayüz ----------
@@ -22,7 +24,8 @@
     .grup-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 800; cursor: pointer; font: inherit; font-weight: 800; }
     .grup-btn.active { background: var(--accent, #ff7a1a); color: #111; border-color: transparent; }
     .grup-sifre { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
-    .grup-sifre input { flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; letter-spacing: .15em; }
+    .grup-sifre input { flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; letter-spacing: .15em; -webkit-text-security: disc; text-security: disc; }
+    .grup-sifre input::placeholder { -webkit-text-security: none; letter-spacing: normal; }
     .grup-sifre button { padding: 9px 14px; border-radius: 12px; border: 0; background: var(--accent, #ff7a1a); color: #111; font-weight: 800; cursor: pointer; }
     #panel-trivia.uc-kilit .bot-switch, #panel-trivia.uc-kilit #ask-form, #panel-trivia.uc-kilit .answer-box,
     #panel-trivia.uc-kilit .ask-chips, #panel-trivia.uc-kilit .oracle-foot { display: none !important; }
@@ -35,7 +38,7 @@
   kutu.innerHTML = '<small>Grup:</small><button type="button" class="grup-btn" data-grup="aezakmi">aezakmi</button><button type="button" class="grup-btn" data-grup="3it">3it 🔒</button>';
   const sifreForm = document.createElement("form");
   sifreForm.className = "grup-sifre"; sifreForm.hidden = true; sifreForm.autocomplete = "off";
-  sifreForm.innerHTML = '<input type="password" inputmode="numeric" maxlength="20" placeholder="3it şifresi" aria-label="3it şifresi" /><button type="submit">Gir</button><button type="button" data-iptal style="background:var(--surface-2);color:var(--text)">Vazgeç</button><div class="grup-hata" hidden></div>';
+  sifreForm.innerHTML = '<input type="text" name="u3-kod" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore inputmode="numeric" maxlength="20" placeholder="3it şifresi" aria-label="3it şifresi" /><button type="submit">Gir</button><button type="button" data-iptal style="background:var(--surface-2);color:var(--text)">Vazgeç</button><div class="grup-hata" hidden></div>';
   botSecici.before(kutu, sifreForm);
 
   const ad = kart.querySelector(".oracle-name"), adAsil = ad ? ad.textContent : "";
@@ -54,12 +57,13 @@
     if (input) input.placeholder = uc ? "Mert para yatırır mı?" : phAsil;
     cipler.forEach((c, i) => { c.textContent = uc ? CIP3[i % CIP3.length] : ciplerAsil[i]; });
   }
-  function grupSec(g) { grup = g; kilitli = false; yaz(GRUP_KEY, g); sifreForm.hidden = true; ciz(); }
+  function grupSec(g) { grup = g; kilitli = false; sifreForm.hidden = true; ciz(); }
 
   kutu.addEventListener("click", (e) => {
     const b = e.target.closest(".grup-btn"); if (!b) return;
     if (b.dataset.grup === "aezakmi") return grupSec("aezakmi");
-    if (oku(SIFRE_KEY)) return grupSec("3it");
+    if (grup === "3it") return;
+    if (sifreBellek) return grupSec("3it"); // bu sayfa açıkken bir kez girildiyse tekrar sorma
     kilitli = true; ciz();
     sifreForm.hidden = false; sifreForm.querySelector(".grup-hata").hidden = true;
     const i = sifreForm.querySelector("input"); i.value = ""; i.focus();
@@ -72,7 +76,7 @@
     hata.hidden = true;
     try {
       const r = await asilFetch("/api/ask3it", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kontrol: true, sifre }) });
-      if (r.ok) { yaz(SIFRE_KEY, sifre); grupSec("3it"); return; }
+      if (r.ok) { sifreBellek = sifre; grupSec("3it"); return; }
       hata.textContent = r.status === 401 ? "Şifre yanlış." : "Şu an kontrol edilemedi, tekrar dene."; hata.hidden = false; i.select();
     } catch { hata.textContent = "Bağlantı hatası, tekrar dene."; hata.hidden = false; }
   });
@@ -85,9 +89,9 @@
       if (govde) {
         if (sonIstekGrubu && sonIstekGrubu !== "3it") govde.gecmis = []; // öbür grubun konuşması karışmasın
         sonIstekGrubu = "3it";
-        govde.sifre = oku(SIFRE_KEY); delete govde.bot;
+        govde.sifre = sifreBellek; delete govde.bot;
         return asilFetch("/api/ask3it", { ...opt, body: JSON.stringify(govde) }).then((r) => {
-          if (r.status === 401) { yaz(SIFRE_KEY, ""); grupSec("aezakmi"); }
+          if (r.status === 401) { sifreBellek = ""; grupSec("aezakmi"); }
           return r;
         });
       }
