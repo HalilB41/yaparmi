@@ -240,7 +240,7 @@ function loadSorular() {
           tr.appendChild(tdTarih);
 
           const tdUser = document.createElement("td");
-          tdUser.textContent = data.kullaniciAdi || "Misafir";
+          tdUser.textContent = (data.kullaniciAdi || "Misafir") + " · " + (data.grup || "aezakmi");
           tr.appendChild(tdUser);
 
           const tdSoru = document.createElement("td");
