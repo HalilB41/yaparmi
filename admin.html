@@ -517,6 +517,12 @@
           </form>
           <p class="suggest-status" id="adminUploadStatus"></p>
         </div>
+        <div data-alt="oneri" class="panel card admin-section">
+          <h2>☁️ Eski fotoğrafları Cloudflare'e taşı</h2>
+          <p class="muted">Yeni fotoğraflar artık Cloudflare R2'ye gidiyor. Eskiden yüklenenler Firebase'in içinde duruyor ve galeriyi yavaşlatıyor. Bu düğme onları tek tek Cloudflare'e taşır; her fotoğraf önce Cloudflare'e yüklenir, sonra Firebase'deki ağır kopya silinir. Yarıda kalırsa tekrar basman yeterli, kaldığı yerden devam eder.</p>
+          <button type="button" class="admin-btn publish" id="r2TasiBtn">Kontrol et ve taşı</button>
+          <p class="suggest-status" id="r2TasiDurum"></p>
+        </div>
         <div data-alt="gecmis" class="panel card admin-section wide">
           <h2>🕓 Öneri geçmişi</h2>
           <p class="muted">Karar verdiğin her öneri burada kalır: kim, ne zaman önerdi ve sen ne zaman ne yaptın. Reddettiğini sonradan yayınlayabilir, yayınladığını galeriden kaldırabilirsin. Bu özellik eklenmeden önce karar verilen öneriler silindiği için listede yok.</p>
@@ -607,6 +613,7 @@
   <script src="js/ekonomi.js"></script>
   <script src="js/basarim.js"></script>
   <script src="js/bildirim.js"></script>
+  <script src="js/galeri-r2.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/kahin-paylas.js"></script>
   <script src="js/kahin-ayar-admin.js"></script>

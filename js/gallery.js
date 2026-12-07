@@ -5,12 +5,13 @@
 //
 // Yükleme:
 //   - Güvenilir yükleyiciler (GUVENILIR listesi: atkannes, burger) ve admin
-//     giriş yaptıysa fotoğraf ONAYSIZ, doğrudan galeriye gider: galeri/{id} { resim, tarih, yukleyen }
+//     giriş yaptıysa fotoğraf ONAYSIZ, doğrudan galeriye gider (R2 + galeri/{id} { resimUrl, kucukUrl, tarih, yukleyen })
 //   - Diğer herkes öneri gönderir (galeri_oneriler), admin onaylayınca yayınlanır.
 //   Bu ayrım Firestore kurallarında da var (tarayıcıdan atlatılamaz).
 //
-// Not: Firebase Storage KULLANILMIYOR (ücretli plan) — fotoğraflar site.js'teki
-// resizeImageToSquare() ile küçültülüp base64 olarak doğrudan Firestore'a yazılıyor.
+// Fotoğraf dosyaları Cloudflare R2'de (js/galeri-r2.js + api/galeri.js); Firestore'da sadece adresleri var.
+// Izgara küçük önizlemeleri gösterir, büyük kopya sadece büyütünce iner. Liste sayfa sayfa (24'er) yüklenir.
+// Öneriler (galeri_oneriler) eskisi gibi base64; admin onaylayınca R2'ye yüklenir.
 // ============================================================
 (function () {
   "use strict";
@@ -22,7 +23,9 @@
   const suggestFile = $("suggestFile");
   const suggestStatus = $("suggestStatus");
   const suggestOnizleme = $("suggestOnizleme");
-  let fotolar = []; // [{ id, resim, tarih(ms), yukleyen }]
+  const SAYFA = 24;
+  let fotolar = []; // [{ id, buyuk, kucuk, tarih(ms), yukleyen }]
+  let sonBelge = null, bitti = false, yukleniyor = false, toplam = 0;
   let acikIndex = -1;
 
   const tarihYaz = (ms) => (ms ? new Date(ms).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "");
@@ -32,21 +35,39 @@
     return !!(p && (p.rol === "admin" || GUVENILIR.includes(String(p.kullaniciAdi || "").toLowerCase())));
   }
 
-  // ---------------- Liste ----------------
+  // ---------------- Liste (sayfa sayfa) ----------------
+  const bekci = document.createElement("div");
+  bekci.className = "gl-bekci"; bekci.style.cssText = "grid-column:1/-1;height:1px";
+  const gozcu = "IntersectionObserver" in window ? new IntersectionObserver((g) => { if (g.some((x) => x.isIntersecting)) dahaFazla(); }, { rootMargin: "800px 0px" }) : null;
+
+  function sayiYaz() { $("glSayi").textContent = Math.max(toplam, fotolar.length) + " kare"; }
+
+  async function dahaFazla() {
+    if (yukleniyor || bitti || typeof db === "undefined" || !db) return;
+    yukleniyor = true;
+    try {
+      let q = db.collection("galeri").orderBy("tarih", "desc");
+      if (sonBelge) q = q.startAfter(sonBelge);
+      const snap = await q.limit(SAYFA).get();
+      if (snap.docs.length) sonBelge = snap.docs[snap.docs.length - 1];
+      if (snap.docs.length < SAYFA) bitti = true;
+      const bas = fotolar.length;
+      snap.docs.forEach((d) => { const f = GaleriR2.foto(d); if (f) fotolar.push(f); });
+      if (!bas) ciz(); else kareEkle(bas);
+      // Görüntüleyici sondaysa yenileri gelince "sonraki" açılsın
+      if (!lb.hidden) { $("glLbSonraki").disabled = acikIndex >= fotolar.length - 1 && bitti; $("glLbSayac").textContent = acikIndex + 1 + " / " + Math.max(toplam, fotolar.length); }
+    } catch (err) {
+      console.error("Galeri okunamadı:", err.message);
+      if (!fotolar.length) izgara.innerHTML = '<p class="gl-bos">Galeri yüklenemedi.</p>';
+    } finally { yukleniyor = false; }
+    if (!bitti && gozcu) { gozcu.unobserve(bekci); gozcu.observe(bekci); } // ekran hâlâ boşsa bir sayfa daha
+  }
+
   function yukle() {
     if (typeof db === "undefined" || !db) { izgara.innerHTML = '<p class="gl-bos">Galeri şu an bağlı değil.</p>'; return; }
-    db.collection("galeri").orderBy("tarih", "desc").limit(200).onSnapshot((snap) => {
-      fotolar = [];
-      snap.forEach((d) => {
-        const x = d.data();
-        if (!x || typeof x.resim !== "string") return;
-        fotolar.push({ id: d.id, resim: x.resim, tarih: x.tarih && x.tarih.toMillis ? x.tarih.toMillis() : 0, yukleyen: x.yukleyen || "" });
-      });
-      ciz();
-    }, (err) => {
-      console.error("Galeri okunamadı:", err.message);
-      izgara.innerHTML = '<p class="gl-bos">Galeri yüklenemedi.</p>';
-    });
+    fotolar = []; sonBelge = null; bitti = false;
+    try { db.collection("galeri").count().get().then((s) => { toplam = s.data().count || 0; if (fotolar.length) sayiYaz(); }).catch(() => {}); } catch { /* eski SDK */ }
+    dahaFazla();
   }
 
   function ciz() {
@@ -55,19 +76,24 @@
     if (!fotolar.length) { v.hidden = true; izgara.innerHTML = '<p class="gl-bos">Henüz fotoğraf yok. İlk kareyi sen ekle!</p>'; return; }
     const ilk = fotolar[0];
     v.hidden = false;
-    $("glVitrinImg").src = ilk.resim;
-    $("glVitrinArka").style.backgroundImage = 'url("' + ilk.resim + '")';
+    $("glVitrinImg").src = ilk.buyuk;
+    $("glVitrinArka").style.backgroundImage = 'url("' + ilk.kucuk + '")';
     $("glVitrinKim").textContent = ilk.yukleyen ? "📸 " + ilk.yukleyen : "";
     $("glVitrinTarih").textContent = tarihYaz(ilk.tarih);
-    $("glSayi").textContent = fotolar.length + " kare";
-    fotolar.forEach((f, i) => {
+    kareEkle(0);
+  }
+
+  function kareEkle(bas) {
+    sayiYaz();
+    for (let i = bas; i < fotolar.length; i++) {
+      const f = fotolar[i];
       const b = document.createElement("button");
       b.type = "button";
       b.className = "gl-kare";
       b.setAttribute("aria-label", "Fotoğrafı büyüt" + (f.yukleyen ? " (" + f.yukleyen + ")" : ""));
-      b.style.setProperty("--gecikme", Math.min(i, 24) * 25 + "ms");
+      b.style.setProperty("--gecikme", Math.min(i - bas, 24) * 25 + "ms");
       const img = document.createElement("img");
-      img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.src = f.resim;
+      img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.src = f.kucuk;
       b.appendChild(img);
       if (f.yukleyen || f.tarih) {
         const alt = document.createElement("span");
@@ -77,7 +103,9 @@
       }
       b.addEventListener("click", () => ac(i));
       izgara.appendChild(b);
-    });
+    }
+    izgara.appendChild(bekci);
+    if (bitti && gozcu) gozcu.unobserve(bekci);
   }
   $("glVitrinFoto").addEventListener("click", () => ac(0));
 
@@ -86,14 +114,15 @@
   function goster() {
     const f = fotolar[acikIndex];
     if (!f) return;
-    lbImg.src = f.resim;
-    $("glLbArka").style.backgroundImage = 'url("' + f.resim + '")';
-    $("glLbSayac").textContent = acikIndex + 1 + " / " + fotolar.length;
+    lbImg.src = f.buyuk;
+    $("glLbArka").style.backgroundImage = 'url("' + f.kucuk + '")';
+    $("glLbSayac").textContent = acikIndex + 1 + " / " + Math.max(toplam, fotolar.length);
     $("glLbAlt").textContent = [f.yukleyen ? "📸 " + f.yukleyen : "", tarihYaz(f.tarih)].filter(Boolean).join(" · ");
     $("glLbOnceki").disabled = acikIndex <= 0;
-    $("glLbSonraki").disabled = acikIndex >= fotolar.length - 1;
-    // komşuları önceden yükle
-    [acikIndex - 1, acikIndex + 1].forEach((i) => { if (fotolar[i]) { const im = new Image(); im.src = fotolar[i].resim; } });
+    $("glLbSonraki").disabled = acikIndex >= fotolar.length - 1 && bitti;
+    // komşuları önceden yükle; sona yaklaşınca bir sonraki sayfayı getir
+    [acikIndex - 1, acikIndex + 1].forEach((i) => { if (fotolar[i]) { const im = new Image(); im.src = fotolar[i].buyuk; } });
+    if (acikIndex >= fotolar.length - 3) dahaFazla();
   }
   function ac(i) {
     acikIndex = i;
@@ -111,7 +140,8 @@
   }
   function git(yon) {
     const yeni = acikIndex + yon;
-    if (yeni < 0 || yeni >= fotolar.length) { sahne.animate([{ transform: `translateX(${-yon * 18}px)` }, { transform: "none" }], { duration: 220 }); return; }
+    if (yeni < 0 || yeni >= fotolar.length) {
+      if (yeni >= fotolar.length && !bitti) dahaFazla(); sahne.animate([{ transform: `translateX(${-yon * 18}px)` }, { transform: "none" }], { duration: 220 }); return; }
     acikIndex = yeni;
     goster();
     lbImg.animate([{ opacity: 0.2, transform: `translateX(${yon * 40}px) scale(.98)` }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
@@ -149,10 +179,12 @@
     else if (dx > 50) git(-1);
   });
   function dosyaAdi() { return "yaparmi-galeri-" + (acikIndex + 1) + ".jpg"; }
-  async function blobAl() { const r = await fetch(fotolar[acikIndex].resim); return r.blob(); }
+  async function blobAl() { const r = await fetch(fotolar[acikIndex].buyuk); if (!r.ok) throw new Error("İndirilemedi"); return r.blob(); }
   $("glLbIndir").addEventListener("click", async () => {
     const a = document.createElement("a");
-    a.href = fotolar[acikIndex].resim; a.download = dosyaAdi(); a.click();
+    a.download = dosyaAdi();
+    try { const u = URL.createObjectURL(await blobAl()); a.href = u; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+    catch { a.href = fotolar[acikIndex].buyuk; a.target = "_blank"; a.rel = "noopener"; a.click(); }
   });
   $("glLbPaylas").addEventListener("click", async () => {
     try {
@@ -208,19 +240,17 @@
       for (let i = 0; i < dosyalar.length; i++) {
         suggestStatus.textContent = dosyalar.length > 1 ? "Yükleniyor… " + (i + 1) + " / " + dosyalar.length : "Yükleniyor…";
         try {
-          const dataUrl = await resizeImageToSquare(dosyalar[i], 720);
           if (dogrudan) {
-            const veri = { resim: dataUrl, tarih: firebase.firestore.FieldValue.serverTimestamp() };
-            if (p && p.rol !== "admin") veri.yukleyen = p.kullaniciAdi;
-            await db.collection("galeri").add(veri);
+            await GaleriR2.dosyaYukle(dosyalar[i]); // R2'ye; galeri belgesini sunucu yazar (yükleyen adı da)
           } else {
+            const dataUrl = await resizeImageToSquare(dosyalar[i], 720);
             await db.collection("galeri_oneriler").add({
               resim: dataUrl, gonderenUid: user.uid, gonderenKullaniciAdi: p ? p.kullaniciAdi : null,
               tarih: firebase.firestore.FieldValue.serverTimestamp(),
             });
           }
           giden++;
-        } catch (err) { console.error("Yüklenemedi:", dosyalar[i].name, err.message); hatalar.push(dosyalar[i].name); }
+        } catch (err) { console.error("Yüklenemedi:", dosyalar[i].name, err.message); hatalar.push(dosyalar[i].name + (dogrudan ? ": " + err.message : "")); }
       }
     } catch (err) { hatalar.push(err.message); }
 
@@ -231,7 +261,7 @@
       if (window.Basarim) Basarim.say("oneri");
       suggestForm.reset();
       suggestOnizleme.innerHTML = ""; suggestOnizleme.hidden = true;
-      if (dogrudan) window.scrollTo({ top: 0, behavior: "smooth" });
+      if (dogrudan) { toplam += giden; yukle(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     }
     suggestFile.disabled = false; btn.disabled = false;
   });

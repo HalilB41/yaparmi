@@ -158,15 +158,8 @@ function loadQueue() {
 
 async function publishSuggestion(o) {
   try {
-    const ref = await db.collection("galeri").add({
-      resim: o.resim,
-      tarih: firebase.firestore.FieldValue.serverTimestamp(),
-    });
-    await db.collection("galeri_oneriler").doc(o.id).update({
-      durum: "yayinlandi",
-      galeriId: ref.id,
-      kararTarihi: firebase.firestore.FieldValue.serverTimestamp(),
-    });
+    // Fotoğraf Cloudflare R2'ye gider; galeri belgesini ve önerinin "yayınlandı" işaretini sunucu yazar.
+    await GaleriR2.dataYukle(o.resim, { oneriId: o.id });
   } catch (err) {
     console.error("Yayınlanamadı:", err.message);
     alert("Yayınlanamadı: " + err.message);
@@ -188,7 +181,10 @@ async function rejectSuggestion(o) {
 async function galeridenKaldir(o) {
   if (!confirm("Bu fotoğraf galeriden kaldırılsın mı? Geçmişte kalır, istersen tekrar yayınlarsın.")) return;
   try {
-    if (o.galeriId) await db.collection("galeri").doc(o.galeriId).delete();
+    if (o.galeriId) {
+      await db.collection("galeri").doc(o.galeriId).delete();
+      GaleriR2.sil(o.galeriId).catch((e) => console.warn("R2 dosyası silinemedi:", e.message));
+    }
     await db.collection("galeri_oneriler").doc(o.id).update({
       durum: "kaldirildi",
       galeriId: firebase.firestore.FieldValue.delete(),
@@ -290,15 +286,11 @@ if (adminUploadForm) {
     for (let i = 0; i < dosyalar.length; i++) {
       adminUploadStatus.textContent = "Yükleniyor… " + (i + 1) + " / " + dosyalar.length;
       try {
-        const dataUrl = await resizeImageToSquare(dosyalar[i], 720);
-        await db.collection("galeri").add({
-          resim: dataUrl,
-          tarih: firebase.firestore.FieldValue.serverTimestamp(),
-        });
+        await GaleriR2.dosyaYukle(dosyalar[i]);
         giden++;
       } catch (err) {
         console.error("Yüklenemedi:", dosyalar[i].name, err.message);
-        hatalar.push(dosyalar[i].name);
+        hatalar.push(dosyalar[i].name + ": " + err.message);
       }
     }
     adminUploadStatus.textContent = hatalar.length
@@ -306,6 +298,46 @@ if (adminUploadForm) {
       : (giden > 1 ? giden + " fotoğraf yayınlandı!" : "Yayınlandı!");
     if (giden) adminUploadForm.reset();
     if (submitBtn) submitBtn.disabled = false;
+  });
+}
+
+// Eski (base64, Firestore'da duran) galeri fotoğraflarını Cloudflare R2'ye taşı.
+// Her fotoğrafta önce R2'ye yüklenir, adresler belgeye yazılır, en son ağır base64 alanı silinir.
+const r2TasiBtn = document.getElementById("r2TasiBtn"), r2TasiDurum = document.getElementById("r2TasiDurum");
+let r2Bekleyen = null;
+async function r2Say() {
+  if (!r2TasiBtn) return;
+  r2TasiDurum.textContent = "Kontrol ediliyor…";
+  try {
+    const snap = await db.collection("galeri").get();
+    r2Bekleyen = snap.docs.filter((d) => typeof d.data().resim === "string").map((d) => ({ id: d.id, resim: d.data().resim }));
+    const tasinan = snap.size - r2Bekleyen.length;
+    r2TasiDurum.textContent = r2Bekleyen.length
+      ? r2Bekleyen.length + " fotoğraf hâlâ Firebase'de, " + tasinan + " tanesi Cloudflare'de."
+      : "Hepsi Cloudflare'de (" + tasinan + " fotoğraf). Taşınacak bir şey yok.";
+  } catch (err) { r2Bekleyen = null; r2TasiDurum.textContent = "Okunamadı: " + err.message; }
+}
+if (r2TasiBtn) {
+  r2TasiBtn.addEventListener("click", async () => {
+    r2TasiBtn.disabled = true;
+    await r2Say(); // listeyi sadece düğmeye basınca çek (hepsini indirmek ağır)
+    r2TasiBtn.disabled = false;
+    if (!r2Bekleyen || !r2Bekleyen.length) return;
+    if (!confirm(r2Bekleyen.length + " fotoğraf Cloudflare'e taşınsın mı? Sayfayı kapatmadan bekle.")) return;
+    r2TasiBtn.disabled = true;
+    let tamam = 0; const hatalar = [];
+    for (let i = 0; i < r2Bekleyen.length; i++) {
+      r2TasiDurum.textContent = "Taşınıyor… " + (i + 1) + " / " + r2Bekleyen.length;
+      try { await GaleriR2.tasi(r2Bekleyen[i].id, r2Bekleyen[i].resim); tamam++; }
+      catch (err) {
+        console.error("Taşınamadı:", r2Bekleyen[i].id, err.message); hatalar.push(err.message);
+        if (/ayarlar|eksik|Giriş|Oturum|admin/i.test(err.message)) break; // ayar hatası: hepsinde aynı olur, boşuna deneme
+      }
+    }
+    const ozet = tamam + " fotoğraf taşındı." + (hatalar.length ? " " + hatalar.length + " tanesi taşınamadı: " + hatalar[hatalar.length - 1] + " — " : " ");
+    await r2Say();
+    r2TasiBtn.disabled = false;
+    r2TasiDurum.textContent = ozet + r2TasiDurum.textContent;
   });
 }
 

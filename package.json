@@ -1,8 +1,9 @@
 {
   "name": "yaparmi-site",
   "private": true,
-  "description": "yaparmi.com — statik site + Vercel fonksiyonları (api/). firebase-admin sadece api/borsa.js için.",
+  "description": "yaparmi.com — statik site + Vercel fonksiyonları (api/). firebase-admin: api/borsa.js ve api/galeri.js; aws4fetch: api/galeri.js (Cloudflare R2).",
   "dependencies": {
-    "firebase-admin": "^12.7.0"
+    "firebase-admin": "^12.7.0",
+    "aws4fetch": "^1.0.20"
   }
 }
