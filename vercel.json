@@ -3,6 +3,16 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/ayaktakal/:path*",
+      "destination": "/simit/",
+      "permanent": false
+    },
+    {
+      "source": "/ayaktakal",
+      "destination": "/simit/",
+      "permanent": false
+    },
+    {
       "source": "/kartlar",
       "destination": "/kumarhane",
       "permanent": false

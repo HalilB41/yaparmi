@@ -10,6 +10,7 @@ for %%f in (spor.html ehliyet.html ders.html bingo.html js\spor.js js\spor-admin
     echo Zaten yok: %%f
   )
 )
+if exist "ayaktakal" (rmdir /s /q "ayaktakal" & echo Silindi: ayaktakal klasoru) else (echo Zaten yok: ayaktakal)
 echo.
 echo Bitti. Simdi push.bat calistir.
 pause
