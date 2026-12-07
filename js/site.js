@@ -141,7 +141,7 @@
   // HTML'inde sadece kendi içerikleri var.
   const NAV = [
     ["/", "Kâhin"], ["/sohbet", "Sohbet"], ["/macera", "Macera"], ["/sosyal", "Sosyal hayat"], ["/galeri", "Galeri"],
-    ["/borsa", "Borsa"], ["/kumarhane", "Kumarhane"], ["/cark", "Çark"], ["/topluluk", "Topluluk"],
+    ["/borsa", "Borsa"], ["/cark", "Çark"],
   ];
   const here = (location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/\/+$/, "") || "/");
   // Logo: turuncu→pembe kare, içinde soru işareti + sarı piksel kıvılcımlar (images/logo.svg ile aynı)
@@ -228,8 +228,8 @@
 
   // ---------------- Telefon: alt menü çubuğu + "Menü" sayfası ----------------
   // Sadece dar ekranda görünür (CSS: .alt-bar). Üstteki yatay menü telefonda gizlenir.
-  const ALT = [["/", "🔮", "Kâhin"], ["/borsa", "📈", "Borsa"], ["/kumarhane", "🎰", "Kumar"], ["/cark", "🎡", "Çark"]];
-  const IKON = { "/": "🔮", "/sohbet": "🎧", "/macera": "🎮", "/sosyal": "🎭", "/galeri": "🖼️", "/borsa": "📈", "/kumarhane": "🎰", "/cark": "🎡", "/topluluk": "📊" };
+  const ALT = [["/", "🔮", "Kâhin"], ["/borsa", "📈", "Borsa"], ["/macera", "🎮", "Macera"], ["/cark", "🎡", "Çark"]];
+  const IKON = { "/": "🔮", "/sohbet": "🎧", "/macera": "🎮", "/sosyal": "🎭", "/galeri": "🖼️", "/borsa": "📈", "/cark": "🎡" };
   const altBar = document.createElement("nav");
   altBar.className = "alt-bar";
   altBar.setAttribute("aria-label", "Hızlı menü");
@@ -243,8 +243,8 @@
   altSayfa.innerHTML =
     '<div class="alt-sayfa-kart" role="dialog" aria-label="Bütün bölümler"><div class="alt-tutamac"></div>' +
     '<div class="alt-izgara">' +
-    NAV.concat([["/profil", "Profilim"], ["/topluluk#wiki", "Berkaypedia"], ["/topluluk#itiraf", "İtiraflar"], ["/belgesel", "Belgesel"], ["/berkedin", "BerkedIn"], ["/telefon", "Berkay'ın Telefonu"]]).map(([href, ad]) =>
-      '<a href="' + href + '"' + (href === here ? ' class="on"' : "") + "><i>" + (IKON[href] || ({ "/profil": "👤", "/topluluk#wiki": "📖", "/topluluk#itiraf": "🤫", "/belgesel": "🎬", "/berkedin": "💼", "/telefon": "📱" })[href] || "🏆") + "</i><span>" + ad + "</span></a>").join("") +
+    NAV.concat([["/profil", "Profilim"], ["/belgesel", "Belgesel"], ["/berkedin", "BerkedIn"], ["/telefon", "Berkay'ın Telefonu"]]).map(([href, ad]) =>
+      '<a href="' + href + '"' + (href === here ? ' class="on"' : "") + "><i>" + (IKON[href] || ({ "/profil": "👤", "/belgesel": "🎬", "/berkedin": "💼", "/telefon": "📱" })[href] || "🏆") + "</i><span>" + ad + "</span></a>").join("") +
     "</div></div>";
   document.body.appendChild(altBar);
   document.body.appendChild(altSayfa);

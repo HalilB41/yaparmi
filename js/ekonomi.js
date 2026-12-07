@@ -94,7 +94,7 @@
   // Sayfadan çıkarken bekleyenleri hemen gönder
   addEventListener("pagehide", () => { Object.keys(bekleyen).forEach(gonder); if (tuBekleyen) tuGonder(); });
 
-  // ---------------- Turnuva skoru (kumarhane → Turnuva'ya katılanlar) ----------------
+  // ---------------- Turnuva skoru (eski kumarhane turnuvası; kumarhane kaldırıldı, kayıt yoksa hiçbir şey yapmaz) ----------------
   // Katılım bilgisi localStorage'da ("hafta|oyun"); katılmayan hiç istek atmaz.
   let tuBekleyen = null, tuGiden = 0, tuZaman = null;
   function turnuvaKaydi() { try { const [k, oyun] = String(localStorage.getItem("yaparmi_turnuva") || "").split("|"); return k ? { k, oyun } : null; } catch { return null; } }
@@ -180,7 +180,7 @@
     if (!s) {
       const hedef = document.querySelector("main .page-head, main header, main");
       if (!hedef) return;
-      s = document.createElement("a"); s.id = "ekSampiyon"; s.className = "ek-sampiyon"; s.href = "/kumarhane#lig";
+      s = document.createElement("a"); s.id = "ekSampiyon"; s.className = "ek-sampiyon"; s.href = "/profil#lig";
       if (hedef.tagName === "MAIN") hedef.prepend(s); else hedef.after(s);
     }
     s.textContent = "";

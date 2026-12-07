@@ -894,16 +894,6 @@ function haftaAnahtari(now) {
 const yilAnahtari = (now) => String(new Date(now + 3 * 3600_000).getUTCFullYear());
 // Görev havuzu: her gün 3 tanesi (farklı gruplardan) seçilir. esles(tur, v) → ilerlemeye eklenecek miktar.
 const GOREVLER = [
-  { id: "crash3x", grup: "kumar", ad: "Crash'te 3x ya da üstünde çek", hedef: 1, odul: 40, esles: (t, v) => (t === "crashCek" && v.carpan >= 3 ? 1 : 0) },
-  { id: "crash5", grup: "kumar", ad: "5 tur Crash oyna", hedef: 5, odul: 25, esles: (t) => (t === "crash" ? 1 : 0) },
-  { id: "mines5", grup: "kumar", ad: "Mines'ta tek oyunda 5 kutu açıp çek", hedef: 1, odul: 40, esles: (t, v) => (t === "mines" && !v.patladi && v.acilan >= 5 ? 1 : 0) },
-  { id: "mines3", grup: "kumar", ad: "3 kez Mines oyna", hedef: 3, odul: 25, esles: (t) => (t === "mines" ? 1 : 0) },
-  { id: "plinko10", grup: "kumar", ad: "10 kez Plinko at", hedef: 10, odul: 25, esles: (t) => (t === "plinko" ? 1 : 0) },
-  { id: "plinko5x", grup: "kumar", ad: "Plinko'da 5x ya da üstü yakala", hedef: 1, odul: 50, esles: (t, v) => (t === "plinko" && v.carpan >= 5 ? 1 : 0) },
-  { id: "bj3", grup: "kumar", ad: "Blackjack'te 3 el kazan", hedef: 3, odul: 40, esles: (t, v) => (t === "bj" && v.sonuc > 0 ? 1 : 0) },
-  { id: "bj21", grup: "kumar", ad: "Blackjack yap (ilk iki kartta 21)", hedef: 1, odul: 60, esles: (t, v) => (t === "bj" && v.blackjack ? 1 : 0) },
-  { id: "duelloKazan", grup: "sosyal", ad: "1 düello kazan", hedef: 1, odul: 40, esles: (t, v) => (t === "duello" && v.kazandi ? 1 : 0) },
-  { id: "duelloOyna", grup: "sosyal", ad: "1 düello aç ya da kabul et", hedef: 1, odul: 20, esles: (t) => (t === "duello" || t === "duelloAc" ? 1 : 0) },
   { id: "cark1", grup: "sosyal", ad: "BERKAY çarkını çevir", hedef: 1, odul: 15, esles: (t) => (t === "cark" ? 1 : 0) },
   { id: "islem5", grup: "borsa", ad: "Borsada 5 işlem yap", hedef: 5, odul: 30, esles: (t) => (t === "islem" ? 1 : 0) },
   { id: "kaldiracKar", grup: "borsa", ad: "Bir kaldıraç pozisyonunu kârla kapat", hedef: 1, odul: 40, esles: (t, v) => (t === "islem" && v.kar > 0 ? 1 : 0) },
@@ -911,8 +901,10 @@ const GOREVLER = [
 ];
 function gunGorevleri(gun) {
   const h = createHmac("sha256", "gorev").update(gun).digest();
-  const gruplar = ["kumar", "sosyal", "borsa"];
-  return gruplar.map((g, i) => { const l = GOREVLER.filter((x) => x.grup === g); return l[h[i] % l.length]; });
+  // Kumarhane kaldırıldı: havuzdan her gün 3 farklı görev (js/oyuncu.js gunGorevleri ile AYNI hesap)
+  const havuz = GOREVLER.slice(), sec = [];
+  for (let i = 0; i < 3 && havuz.length; i++) sec.push(havuz.splice(h[i] % havuz.length, 1)[0]);
+  return sec;
 }
 // Bir olay oldu: XP, haftalık XP, görev ilerlemesi ve yıllık sayaçlar güncellenir.
 function oyuncuOlay(c, tur, v, now) {

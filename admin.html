@@ -42,7 +42,6 @@
         <span class="adm-menu-baslik">Site</span>
         <button type="button" role="tab" data-tab="kahin"><i>🔮</i><span>Kâhin</span></button>
         <button type="button" role="tab" data-tab="galeri"><i>🖼️</i><span>Galeri</span><span class="adm-say" id="admOneriSay" hidden></span></button>
-        <button type="button" role="tab" data-tab="topluluk"><i>📊</i><span>Topluluk</span><span class="adm-say" id="admItirafSay" hidden></span></button>
         <button type="button" role="tab" data-tab="icerik"><i>📝</i><span>İçerik</span></button>
         <button type="button" role="tab" data-tab="oyunlar"><i>🎮</i><span>Oyunlar</span></button>
         <a class="adm-menu-site" href="/">↩ Siteye dön</a>
@@ -54,7 +53,6 @@
           <a class="adm-kutu" href="#borsa/market" data-ayna="admSiparisSay"><i>📦</i><b>0</b><span>teslim bekleyen market siparişi</span></a>
           <a class="adm-kutu" href="#galeri/oneri" data-ayna="admOneriSay"><i>🖼️</i><b>0</b><span>onay bekleyen galeri fotoğrafı</span></a>
           <a class="adm-kutu" href="#cark/sonuc" data-ayna="admCarkSay"><i>🎡</i><b>0</b><span>ödülünü isteyen (çark)</span></a>
-          <a class="adm-kutu" href="#topluluk/itiraf" data-ayna="admItirafSay"><i>🤫</i><b>0</b><span>onay bekleyen itiraf</span></a>
         </div>
         <div class="panel card admin-section">
           <h2>📢 Duyuru</h2>
@@ -76,7 +74,6 @@
             <a href="#borsa/kullanici"><i>💸</i><b>Para gönder / geri al</b><span>BERKAY, coin ya da USDT</span></a>
             <a href="#borsa/fiyat"><i>🤖</i><b>Fiyat ve piyasa yapıcı</b><span>Fiyat ver, rota çiz, MM ayarla</span></a>
             <a href="#borsa/market"><i>🛒</i><b>Market</b><span>Siparişler ve ürünler</span></a>
-            <a href="#topluluk/itiraf"><i>🤫</i><b>İtiraflar</b><span>Onay bekleyenleri yayınla</span></a>
             <a href="#galeri/oneri"><i>📸</i><b>Galeriye fotoğraf</b><span>Önerileri onayla ya da direkt ekle</span></a>
             <a href="#icerik"><i>⏱️</i><b>Sayaçlar</b><span>"Berkay ehliyet alalı X gün"</span></a>
             <a href="#ekonomi"><i>🎁</i><b>Ödüller</b><span>Günlük ödül, çark dilimleri</span></a>
@@ -431,22 +428,6 @@
       </div>
             </section>
 
-      <!-- ================= TOPLULUK ================= -->
-      <section class="adm-panel admin-grid" data-panel="topluluk" data-altlar="itiraf:🤫 İtiraflar" hidden>
-        <div class="adm-intro wide" data-alt="itiraf"><b>📊 Topluluk</b> İtirafları onayla, yayındakileri yönet. <a href="/topluluk#itiraf" target="_blank">Topluluk sayfasında</a> görünür.</div>
-
-        <div data-alt="itiraf" class="panel card admin-section wide">
-          <h2>🤫 Onay bekleyen itiraflar</h2>
-          <p class="muted">Kimin yazdığı hiçbir yerde tutulmuyor (sen de göremezsin). Yayınlamadan önce metni düzeltebilirsin: isim ifşası, hakaret vs. varsa sil ya da reddet.</p>
-          <div id="itirafAdminBekleyen" class="it-admin-liste"><p class="muted">Yükleniyor…</p></div>
-        </div>
-        <div data-alt="itiraf" class="panel card admin-section wide">
-          <h2>📢 Yayındakiler</h2>
-          <p class="muted">Son 30 itiraf. Sorunlu olanı kaldırabilirsin.</p>
-          <div id="itirafAdminYayin" class="it-admin-liste"><p class="muted">Yükleniyor…</p></div>
-        </div>
-      </section>
-
       <!-- ================= İÇERİK ================= -->
       <section class="adm-panel admin-grid" data-panel="icerik" hidden>
         <div class="adm-intro wide"><b>📝 İçerik</b> Sosyal Hayat hikâyesi ve ana sayfadaki zaman sayaçları ("Berkay ehliyet alalı X gün").</div>
@@ -631,6 +612,5 @@
   <script src="js/admin-sekme.js"></script>
   <script src="js/sosyal-hikaye.js"></script>
   <script src="js/sosyal-editor.js"></script>
-  <script src="js/itiraf-admin.js"></script>
 </body>
 </html>

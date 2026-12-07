@@ -3,6 +3,16 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/kumarhane",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/topluluk",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/ayaktakal/:path*",
       "destination": "/simit/",
       "permanent": false
@@ -14,7 +24,7 @@
     },
     {
       "source": "/kartlar",
-      "destination": "/kumarhane",
+      "destination": "/",
       "permanent": false
     },
     {
@@ -39,12 +49,12 @@
     },
     {
       "source": "/tahmin",
-      "destination": "/topluluk",
+      "destination": "/",
       "permanent": false
     },
     {
       "source": "/soz",
-      "destination": "/topluluk",
+      "destination": "/",
       "permanent": false
     },
     {

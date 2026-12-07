@@ -1,6 +1,6 @@
 // ============================================================
 // oyuncu.js — seviye (XP), günlük görevler ve haftalık lig için ortak arayüz parçaları.
-// Kumarhane, profil ve borsa sayfalarında kullanılır. Veriler: kendi cüzdanım (Ekonomi.cuzdanim)
+// Profil sayfasında kullanılır. Veriler: kendi cüzdanım (Ekonomi.cuzdanim)
 // ve sunucunun özeti (Ekonomi.ozet → lig, ligGecen). Görev listesi sunucuyla AYNI hesapla
 // (HMAC-SHA256, anahtar "gorev", mesaj = gün) tarayıcıda bulunur; sunucuya istek atılmaz.
 // ============================================================
@@ -16,16 +16,6 @@
   const unvan = (sv) => { const u = UNVANLAR.find(([s]) => sv >= s); return { ad: u[1], ikon: u[2] }; };
   const carkBonus = (sv) => (sv >= 5 ? 1 : 0) + (sv >= 10 ? 1 : 0) + (sv >= 20 ? 1 : 0);
   const GOREVLER = [
-    ["crash3x", "kumar", "Crash'te 3x ya da üstünde çek", 1, 40, "/kumarhane#crash"],
-    ["crash5", "kumar", "5 tur Crash oyna", 5, 25, "/kumarhane#crash"],
-    ["mines5", "kumar", "Mines'ta tek oyunda 5 kutu açıp çek", 1, 40, "/kumarhane#mines"],
-    ["mines3", "kumar", "3 kez Mines oyna", 3, 25, "/kumarhane#mines"],
-    ["plinko10", "kumar", "10 kez Plinko at", 10, 25, "/kumarhane#plinko"],
-    ["plinko5x", "kumar", "Plinko'da 5x ya da üstü yakala", 1, 50, "/kumarhane#plinko"],
-    ["bj3", "kumar", "Blackjack'te 3 el kazan", 3, 40, "/kumarhane#blackjack"],
-    ["bj21", "kumar", "Blackjack yap (ilk iki kartta 21)", 1, 60, "/kumarhane#blackjack"],
-    ["duelloKazan", "sosyal", "1 düello kazan", 1, 40, "/kumarhane#duello"],
-    ["duelloOyna", "sosyal", "1 düello aç ya da kabul et", 1, 20, "/kumarhane#duello"],
     ["cark1", "sosyal", "BERKAY çarkını çevir", 1, 15, "/cark"],
     ["islem5", "borsa", "Borsada 5 işlem yap", 5, 30, "/borsa"],
     ["kaldiracKar", "borsa", "Bir kaldıraç pozisyonunu kârla kapat", 1, 40, "/borsa"],
@@ -38,7 +28,10 @@
     const enc = new TextEncoder();
     const key = await crypto.subtle.importKey("raw", enc.encode("gorev"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const h = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(gun)));
-    return (gorevOnbellek[gun] = ["kumar", "sosyal", "borsa"].map((g, i) => { const l = GOREVLER.filter((x) => x.grup === g); return l[h[i] % l.length]; }));
+    // Kumarhane kaldırıldı: havuzdan her gün 3 farklı görev (api/borsa.js gunGorevleri ile AYNI hesap)
+    const havuz = GOREVLER.slice(), sec = [];
+    for (let i = 0; i < 3 && havuz.length; i++) sec.push(havuz.splice(h[i] % havuz.length, 1)[0]);
+    return (gorevOnbellek[gun] = sec);
   }
 
   // ---- Seviye kartı ----
