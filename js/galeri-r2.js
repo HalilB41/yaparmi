@@ -31,11 +31,14 @@
     return j;
   }
 
+  // R2'nin *.r2.dev adresi Türkiye'den açılmıyor: fotoğrafları kendi adresimizden (/foto/..., api/foto.js) iste
+  function adres(u) { return typeof u === "string" ? u.replace(/^https:\/\/pub-[a-z0-9]+\.r2\.dev\/([gk])\//, "/foto/$1/") : u; }
+
   // Belgeyi ekranda kullanılacak hale getir
   function foto(d) {
     const x = d.data ? d.data() : d;
     if (!x) return null;
-    const buyuk = x.resimUrl || x.resim, kucuk = x.kucukUrl || x.resim;
+    const buyuk = adres(x.resimUrl) || x.resim, kucuk = adres(x.kucukUrl) || x.resim;
     if (typeof buyuk !== "string" || typeof kucuk !== "string") return null;
     return { id: d.id, buyuk, kucuk, tarih: x.tarih && x.tarih.toMillis ? x.tarih.toMillis() : 0, yukleyen: x.yukleyen || "" };
   }

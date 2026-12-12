@@ -99,5 +99,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/foto/:t/:ad",
+      "destination": "/api/foto?t=:t&ad=:ad"
+    }
   ]
 }

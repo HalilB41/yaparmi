@@ -34,6 +34,19 @@ try {
   firebase.initializeApp(firebaseConfig);
   db = firebase.firestore();
   auth = firebase.auth();
+  // Oturum bu tarayıcıda kalıcı olsun (beni hatırla): sekme/tarayıcı kapanınca da çıkış yapılmaz.
+  try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}); } catch { /* eski SDK: zaten kalıcı */ }
+  // Önemli: sayfa açılırken Firebase kayıtlı oturumu bir an sonra geri yükler (o ana kadar currentUser boş görünür).
+  // Bazı sayfalar (Ahır sohbeti, bildirimler, galeri) "oturum yoksa anonim giriş yap" diyordu ve bu boş anı yakalayıp
+  // gerçek hesabın yerine anonim oturum açıyordu; kullanıcı her girişte hesabından atılıyordu.
+  // Bu yüzden anonim giriş artık önce kayıtlı oturumun yüklenmesini bekliyor; hesap varsa ona dokunmuyor.
+  const asilAnonimGiris = auth.signInAnonymously.bind(auth);
+  const ilkOturum = new Promise((tamam) => { const birak = auth.onAuthStateChanged(() => { birak(); tamam(); }); });
+  auth.signInAnonymously = async function () {
+    await ilkOturum;
+    if (auth.currentUser) return { user: auth.currentUser };
+    return asilAnonimGiris();
+  };
 } catch (err) {
   console.warn("Firebase henüz ayarlanmadı, sorular/Ahır sohbeti/galeri çalışmayacak:", err.message);
 }
