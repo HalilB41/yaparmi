@@ -247,7 +247,7 @@
       const kirp = (y) => Math.max(this.plotUst, Math.min(this.plotAlt, y));
 
       // ızgara + fiyat ekseni
-      ctx.font = "600 11px Manrope, system-ui, sans-serif";
+      ctx.font = "600 11px Figtree, system-ui, sans-serif";
       ctx.textBaseline = "middle";
       const satir = 5;
       for (let i = 0; i <= satir; i++) {
@@ -299,14 +299,14 @@
             if (ust) { ctx.moveTo(x, yy); ctx.lineTo(x - 5, yy + 8); ctx.lineTo(x + 5, yy + 8); }
             else { ctx.moveTo(x, yy); ctx.lineTo(x - 5, yy - 8); ctx.lineTo(x + 5, yy - 8); }
             ctx.closePath(); ctx.fill();
-            ctx.font = "800 10px Manrope, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = ust ? "top" : "bottom";
+            ctx.font = "800 10px Figtree, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = ust ? "top" : "bottom";
             ctx.fillText(sayiYaz(ust ? m.h : m.l), x, ust ? yy + 10 : yy - 10);
           }
         }
       }
 
       if (this.log && !cizimAcik) {
-        ctx.font = "800 10px Manrope, system-ui, sans-serif"; ctx.fillStyle = yazi; ctx.textAlign = "right"; ctx.textBaseline = "top";
+        ctx.font = "800 10px Figtree, system-ui, sans-serif"; ctx.fillStyle = yazi; ctx.textAlign = "right"; ctx.textBaseline = "top";
         ctx.fillText(this.logOto ? "LOG (otomatik)" : "LOG", this.plotSag - 6, this.plotUst + 2);
       }
       // zaman ekseni
@@ -323,7 +323,7 @@
         ctx.strokeStyle = l.renk; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(this.plotSag, y); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.font = "700 10px Manrope, system-ui, sans-serif";
+        ctx.font = "700 10px Figtree, system-ui, sans-serif";
         const w = ctx.measureText(l.yazi).width + 10;
         ctx.fillStyle = l.renk; ctx.fillRect(4, y - 9, w, 18);
         ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(l.yazi, 9, y);
@@ -339,7 +339,7 @@
         ctx.strokeStyle = vurgu; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(this.simdiX + 0.5, this.plotUst); ctx.lineTo(this.simdiX + 0.5, this.plotAlt); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = yazi; ctx.font = "700 11px Manrope, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.fillStyle = yazi; ctx.font = "700 11px Figtree, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
         ctx.fillText("ŞİMDİ", this.simdiX + 6, this.plotUst + 4);
         ctx.textAlign = "right";
         ctx.fillText("+" + Math.round(this.cizim.sureMs / 60000) + " dk", this.plotSag - 6, this.plotUst + 4);
@@ -349,7 +349,7 @@
           ctx.fillText(saatYaz(t, this.cizim.sureMs > 6 * 3600000), this.zamanX(t), H - 6);
         }
         if (!this.cizim.noktalar.length && !this.rotaNoktalar) {
-          ctx.fillStyle = vurgu; ctx.font = "800 13px Manrope, system-ui, sans-serif";
+          ctx.fillStyle = vurgu; ctx.font = "800 13px Figtree, system-ui, sans-serif";
           ctx.fillText("✏️ Buraya fareyle/parmakla çiz", (this.simdiX + this.plotSag) / 2, (this.plotUst + this.plotAlt) / 2);
         }
       }
@@ -373,7 +373,7 @@
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(this.plotSag, y); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = renk;
         ctx.fillRect(this.plotSag + 2, y - 10, sagBosluk - 4, 20);
-        ctx.fillStyle = "#fff"; ctx.font = "800 11px Manrope, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff"; ctx.font = "800 11px Figtree, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
         ctx.fillText(sayiYaz(p), this.plotSag + 7, y);
         if (this.sag === 0 && n) {
           const nabiz = 0.8;
@@ -392,7 +392,7 @@
           ctx.beginPath(); ctx.moveTo(x + 0.5, this.plotUst); ctx.lineTo(x + 0.5, this.plotAlt); ctx.moveTo(0, y + 0.5); ctx.lineTo(this.plotSag, y + 0.5); ctx.stroke();
           ctx.setLineDash([]); ctx.globalAlpha = 1;
           ctx.fillStyle = murekkep; ctx.fillRect(this.plotSag + 2, y - 10, sagBosluk - 4, 20);
-          ctx.fillStyle = css("--bg", "#fff"); ctx.font = "700 11px Manrope, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillStyle = css("--bg", "#fff"); ctx.font = "700 11px Figtree, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
           ctx.fillText(sayiYaz(this.yFiyat(y)), this.plotSag + 7, y);
           if (cizimAcik && x > this.simdiX) {
             ctx.fillStyle = murekkep; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
@@ -401,7 +401,7 @@
             const i = Math.floor((x - xOf(ilk) + gen / 2) / gen) + ilk;
             const m = this.mumlar[i];
             if (m && i >= ilk && i < son) {
-              ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.font = "700 11px Manrope, system-ui, sans-serif";
+              ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.font = "700 11px Figtree, system-ui, sans-serif";
               ctx.fillStyle = yazi;
               const deg = ((m.c - m.o) / m.o) * 100;
               ctx.fillText(`${saatYaz(m.t, true)}  A ${sayiYaz(m.o)}  Y ${sayiYaz(m.h)}  D ${sayiYaz(m.l)}  K ${sayiYaz(m.c)}  ${deg >= 0 ? "+" : ""}${deg.toFixed(2)}%`, 8, this.plotUst + 2);

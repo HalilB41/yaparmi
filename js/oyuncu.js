@@ -1,7 +1,7 @@
 // ============================================================
-// oyuncu.js — seviye (XP), günlük görevler ve haftalık lig için ortak arayüz parçaları.
-// Profil sayfasında kullanılır. Veriler: kendi cüzdanım (Ekonomi.cuzdanim)
-// ve sunucunun özeti (Ekonomi.ozet → lig, ligGecen). Görev listesi sunucuyla AYNI hesapla
+// oyuncu.js — seviye (XP) ve günlük görevler için ortak arayüz parçaları.
+// Profil sayfasında kullanılır. Veriler: kendi cüzdanım (Ekonomi.cuzdanim).
+// Görev listesi sunucuyla AYNI hesapla
 // (HMAC-SHA256, anahtar "gorev", mesaj = gün) tarayıcıda bulunur; sunucuya istek atılmaz.
 // ============================================================
 (function () {
@@ -82,32 +82,6 @@
     catch (err) { Ekonomi.toast("⚠️ " + err.message, 4000); btn.disabled = false; }
   }
 
-  // ---- Haftalık lig ----
-  function ligCiz(kutu, ozet, benimUid) {
-    kutu.textContent = "";
-    const lig = ozet && ozet.lig, gecen = ozet && ozet.ligGecen;
-    if (gecen && gecen.kazananlar && gecen.kazananlar.length) {
-      const s = el("div", "oy-sampiyon");
-      const k = gecen.kazananlar[0];
-      s.append(el("span", "oy-tac", "👑"), el("div", null), el("b", null, k.ad));
-      s.children[1].append(el("small", null, "GEÇEN HAFTANIN ŞAMPİYONU"));
-      s.append(el("small", "muted", `${para(k.xp)} XP · +${k.odul} BERKAY`));
-      kutu.append(s);
-    }
-    const l = (lig && lig.liste) || [];
-    if (!l.length) kutu.append(el("p", "muted", "Bu hafta henüz kimse XP kazanmadı. İlk sen başla!"));
-    l.forEach((k, i) => {
-      const r = el("div", "bx-satir" + (k.uid === benimUid ? " pf-vurgu" : ""));
-      r.append(el("span", "rk-sira", ["🥇", "🥈", "🥉"][i] || String(i + 1)), window.Ekonomi ? Ekonomi.isim(k.ad) : el("span", null, k.ad), el("span", "bx-sag", para(k.xp) + " XP"));
-      kutu.append(r);
-    });
-    // Pazartesi 00:00'a (İstanbul) kalan süre
-    const simdi = Date.now() + 3 * 3600000, t = new Date(simdi), gun = (t.getUTCDay() + 6) % 7;
-    const bitis = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() - gun + 7) - simdi;
-    const g = Math.floor(bitis / 86400000), sa = Math.floor((bitis % 86400000) / 3600000);
-    kutu.append(el("p", "muted oy-not", `Hafta ${g ? g + " gün " : ""}${sa} saat sonra biter · ilk 3: 500 / 250 / 100 BERKAY · sıralama 10 dakikada bir güncellenir`));
-  }
-
   // Seviye atlayınca kutlama (kendi cüzdanımda c.seviyeAtladi)
   function seviyeKutla(c) {
     if (!c || !c.seviyeAtladi) return;
@@ -120,5 +94,5 @@
     Ekonomi.toast(`🎉 Seviye ${sv}! ${u.ikon} ${u.ad}` + (carkBonus(sv) > carkBonus(sv - 1) ? " · +1 bedava çark hakkı" : ""), 6000);
   }
 
-  window.Oyuncu = { seviye, unvan, seviyeXp, carkBonus, seviyeKarti, gorevlerCiz, gorevAl, ligCiz, seviyeKutla, gunGorevleri };
+  window.Oyuncu = { seviye, unvan, seviyeXp, carkBonus, seviyeKarti, gorevlerCiz, gorevAl, seviyeKutla, gunGorevleri };
 })();

@@ -93,7 +93,7 @@
   try { const k = JSON.parse(localStorage.getItem(LS) || "null"); if (k && k.g === kayit.g && k.n > 0) kayit = k; } catch { /* yok */ }
   const sayiYaz = () => { if (sayi) sayi.textContent = kayit.n ? `Bugün ${kayit.n} kere sen sövdün.` : ""; };
   sayiYaz();
-  if (kayit.n) yazi.textContent = "Berkay yine rahatladı. Bir tane daha patlat."; // sayfa yenilendi, bugün zaten sövmüş
+  if (kayit.n && yazi.firstElementChild) yazi.firstElementChild.textContent = "Berkay yine rahatladı. Bir tane daha patlat."; // sayfa yenilendi, bugün zaten sövmüş
 
   // ---- Toplam (herkes) ----
   // Sayfa açılınca bir kez okunur, sonra kendi tıkların üstüne eklenir (canlı dinlemek okuma kotası yer).
@@ -103,7 +103,7 @@
   function toplamYaz() {
     if (taban === null || !toplamKutu) return;
     toplamKutu.hidden = taban + benim === 0;
-    toplamYazi.textContent = (taban + benim).toLocaleString("tr-TR");
+    OkeyTas.yaz(toplamYazi, taban + benim);
   }
   if (typeof db !== "undefined" && db) {
     db.collection("sayaclar").doc("sov").get().then((s) => { taban = (s.exists && Number(s.data().toplam)) || 0; toplamYaz(); }).catch(() => { /* okunamazsa toplam gizli kalır */ });

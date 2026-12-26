@@ -61,7 +61,7 @@
       kartlar.forEach(({ s, gun, saat, kart }) => {
         const fark = s.tur === "kalan" ? s.tarih - now : now - s.tarih;
         const p = parcala(fark);
-        gun.textContent = p.gun.toLocaleString("tr-TR");
+        OkeyTas.yaz(gun, p.gun); // js/site.js; sayı aynıysa dokunmaz
         saat.textContent = fark <= 0 && s.tur === "kalan" ? "Süre doldu!" : iki(p.saat) + " sa " + iki(p.dk) + " dk " + iki(p.sn) + " sn";
         kart.classList.toggle("is-bitti", fark <= 0 && s.tur === "kalan");
       });

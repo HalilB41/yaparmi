@@ -616,8 +616,8 @@
     const W = 1080, H = 1350;
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const ctx = c.getContext("2d");
-    try { await Promise.all([document.fonts.load("800 60px 'Bricolage Grotesque'"), document.fonts.load("700 30px Manrope")]); } catch { /* sistem yazısı */ }
-    const DISP = '"Bricolage Grotesque", "Manrope", sans-serif', BODY = '"Manrope", sans-serif';
+    try { await Promise.all([document.fonts.load("60px 'Dela Gothic One'"), document.fonts.load("700 30px Figtree")]); } catch { /* sistem yazısı */ }
+    const DISP = '"Dela Gothic One", "Figtree", sans-serif', BODY = '"Figtree", sans-serif';
     const kar = g.pnl >= 0;
     const ana = kar ? "#22c55e" : "#ef4444";
     const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -634,23 +634,23 @@
     // logo
     const kc = coinBilgi(g.coin || "BERKAY");
     ctx.fillStyle = kc.sym === "BERKAY" ? "#f5b82e" : kc.renk || "#5a3fd4"; ctx.beginPath(); ctx.arc(130, 140, 54, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = kc.sym === "BERKAY" ? "#3a2800" : "#fff"; ctx.font = `800 64px ${DISP}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(kc.emoji || kc.sym[0], 130, 144);
-    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = `800 52px ${DISP}`; ctx.fillText(kc.sym, 210, 124);
+    ctx.fillStyle = kc.sym === "BERKAY" ? "#3a2800" : "#fff"; ctx.font = `64px ${DISP}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(kc.emoji || kc.sym[0], 130, 144);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = `52px ${DISP}`; ctx.fillText(kc.sym, 210, 124);
     ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = `700 30px ${BODY}`; ctx.fillText("Berkay Borsası · yaparmi.com", 212, 172);
     // yön rozeti
     const rozet = `${g.kaldirac}x ${g.yon === "long" ? "LONG" : "SHORT"}`;
-    ctx.font = `800 44px ${DISP}`;
+    ctx.font = `44px ${DISP}`;
     const rw = ctx.measureText(rozet).width + 60;
     ctx.fillStyle = g.yon === "long" ? "#22c55e" : "#ef4444";
     ctx.beginPath(); ctx.roundRect(80, 300, rw, 84, 42); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.fillText(rozet, 110, 344);
     if (acik) { ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = `700 32px ${BODY}`; ctx.fillText("● Açık pozisyon", 80 + rw + 30, 344); }
     // dev ROI
-    ctx.fillStyle = ana; ctx.font = `800 200px ${DISP}`; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = ana; ctx.font = `200px ${DISP}`; ctx.textBaseline = "alphabetic";
     const roi = (g.yuzde >= 0 ? "+" : "") + g.yuzde.toFixed(2) + "%";
-    let boy = 200; while (ctx.measureText(roi).width > W - 160 && boy > 80) { boy -= 10; ctx.font = `800 ${boy}px ${DISP}`; }
+    let boy = 200; while (ctx.measureText(roi).width > W - 160 && boy > 80) { boy -= 10; ctx.font = `${boy}px ${DISP}`; }
     ctx.fillText(roi, 76, 640);
-    ctx.fillStyle = "#fff"; ctx.font = `800 64px ${DISP}`;
+    ctx.fillStyle = "#fff"; ctx.font = `64px ${DISP}`;
     ctx.fillText((g.pnl >= 0 ? "+" : "") + para(g.pnl) + " USDT", 80, 740);
     // detaylar
     const satirlar = [["Giriş fiyatı", sayi(g.giris)], [acik ? "Anlık fiyat" : "Çıkış fiyatı", sayi(g.cikis)], ["Teminat", para(g.teminat) + " USDT"]];
@@ -662,10 +662,10 @@
     });
     // alt
     ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(0, H - 170, W, 170);
-    ctx.fillStyle = "#fff"; ctx.font = `800 46px ${DISP}`; ctx.fillText("@" + (g.ad || (profile && profile.kullaniciAdi) || "berkay"), 80, H - 92);
+    ctx.fillStyle = "#fff"; ctx.font = `46px ${DISP}`; ctx.fillText("@" + (g.ad || (profile && profile.kullaniciAdi) || "berkay"), 80, H - 92);
     ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = `700 30px ${BODY}`;
     ctx.fillText(new Date(g.kapanis || Date.now()).toLocaleString("tr-TR"), 80, H - 46);
-    ctx.textAlign = "right"; ctx.fillStyle = "#f5b82e"; ctx.font = `800 36px ${DISP}`; ctx.fillText(kar ? "Berkay'a ders verdim 😎" : "Berkay bile yapmazdı 💀", W - 80, H - 70);
+    ctx.textAlign = "right"; ctx.fillStyle = "#f5b82e"; ctx.font = `36px ${DISP}`; ctx.fillText(kar ? "Berkay'a ders verdim 😎" : "Berkay bile yapmazdı 💀", W - 80, H - 70);
     return new Promise((res) => c.toBlob((b) => res(b), "image/png"));
   }
   function paylasMetni(g, acik) {

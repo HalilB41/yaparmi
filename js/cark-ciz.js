@@ -53,7 +53,7 @@
       ctx.fillStyle = "#e2dbcb";
       ctx.beginPath(); ctx.arc(r, r, r - 6, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#878192";
-      ctx.font = "700 26px Manrope, sans-serif";
+      ctx.font = "700 26px Figtree, sans-serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(secenek.bosYazi || "Ödül eklenmedi", r, r);
       return;
@@ -90,7 +90,7 @@
       // Yazı boyutu dilimin genişliğine göre küçülür
       const yay = (genislik * Math.PI / 180) * (r * 0.62);
       const boyut = Math.max(12, Math.min(24, Math.floor(yay * 0.55)));
-      ctx.font = "800 " + boyut + "px Manrope, sans-serif";
+      ctx.font = "800 " + boyut + "px Figtree, sans-serif";
       let yazi = (d.maximus ? "🌟 " : "") + (d.ad || "(isimsiz)");
       const maxGen = r - 70;
       while (yazi.length > 3 && ctx.measureText(yazi).width > maxGen) yazi = yazi.slice(0, -2) + "…";

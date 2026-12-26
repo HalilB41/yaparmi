@@ -46,10 +46,10 @@
     c.width = W; c.height = H;
     const ctx = c.getContext("2d");
     const css = getComputedStyle(document.documentElement);
-    const vurgu = css.getPropertyValue("--accent").trim() || "#5a3fd4";
-    const DISPLAY = '"Bricolage Grotesque", "Manrope", sans-serif';
-    const BODY = '"Manrope", sans-serif';
-    try { await Promise.all([document.fonts.load("800 60px 'Bricolage Grotesque'"), document.fonts.load("700 30px Manrope")]); } catch { /* yoksa sistem yazısı */ }
+    const vurgu = css.getPropertyValue("--zemin").trim() || "#1f6b57";
+    const DISPLAY = '"Dela Gothic One", "Figtree", sans-serif';
+    const BODY = '"Figtree", sans-serif';
+    try { await Promise.all([document.fonts.load("60px 'Dela Gothic One'"), document.fonts.load("700 30px Figtree")]); } catch { /* yoksa sistem yazısı */ }
 
     // zemin: vurgu rengi + sarı şerit
     ctx.fillStyle = vurgu; ctx.fillRect(0, 0, W, H);
@@ -60,25 +60,30 @@
     // kart
     yuvarlak(ctx, 70, 150, W - 140, H - 330, 48);
     ctx.fillStyle = "#fffdf8"; ctx.fill();
-    // üst: logo
-    ctx.fillStyle = "#fff";
-    ctx.beginPath(); ctx.arc(130, 85, 34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = vurgu; ctx.beginPath(); ctx.arc(130, 80, 20, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#f5b82e"; ctx.fillRect(116, 104, 28, 7);
-    ctx.fillStyle = "#fff"; ctx.font = "800 54px " + DISPLAY; ctx.textBaseline = "middle";
+    // logo: okey taşı (js/site.js'teki ile aynı)
+    ctx.save();
+    ctx.translate(98, 40); ctx.scale(1.4, 1.4);
+    const govde = (y) => new Path2D(`M10 ${y}h28a9 9 0 0 1 9 9v40a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9v-40a9 9 0 0 1 9-9z`);
+    ctx.fillStyle = "#d8ceb2"; ctx.fill(govde(5)); ctx.fillStyle = "#fbf6e9"; ctx.fill(govde(1));
+    ctx.strokeStyle = "#c0272d"; ctx.lineCap = "round"; ctx.lineWidth = 6.4;
+    ctx.stroke(new Path2D("M15.5 18.5a8.7 8.7 0 1 1 12.6 7.8c-2.7 1.4-4.1 2.7-4.1 5.6"));
+    ctx.fillStyle = "#c0272d"; ctx.beginPath(); ctx.arc(24, 39.2, 3.7, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(24, 50, 3.6, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#fff"; ctx.font = "54px " + DISPLAY; ctx.textBaseline = "middle";
     ctx.fillText("yaparmi.com", 185, 86);
 
     let y = 250;
     const X = 140, GEN = W - 280;
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#878192"; ctx.font = "800 28px " + BODY;
+    ctx.fillStyle = "#646e70"; ctx.font = "800 28px " + BODY;
     ctx.fillText("SORU", X, y);
     y += 62;
-    ctx.fillStyle = "#1b1726"; ctx.font = "700 46px " + DISPLAY;
+    ctx.fillStyle = "#14181a"; ctx.font = "46px " + DISPLAY;
     satirla(ctx, "“" + (soru || "Berkay bunu yapar mı?") + "”", GEN).slice(0, 3).forEach((s) => { ctx.fillText(s, X, y); y += 58; });
 
     y += 34;
-    ctx.fillStyle = "#efe9dc"; ctx.fillRect(X, y, GEN, 4);
+    ctx.fillStyle = "#dde6e2"; ctx.fillRect(X, y, GEN, 4);
     y += 74;
     ctx.fillStyle = vurgu; ctx.font = "800 28px " + BODY;
     ctx.fillText("KÂHİN KANZİ DİYOR Kİ", X, y);
@@ -89,7 +94,7 @@
     let boyut = 64, satirlar;
     const altSinir = H - 230;
     do {
-      ctx.font = "800 " + boyut + "px " + DISPLAY;
+      ctx.font = boyut + "px " + DISPLAY;
       satirlar = satirla(ctx, cevap, GEN);
       boyut -= 4;
     } while (y + satirlar.length * boyut * 1.3 > altSinir && boyut > 30);
@@ -97,11 +102,11 @@
     // cevabı kalan boşlukta dikey ortala
     const yukseklik = satirlar.length * boyut * 1.25;
     y += Math.max(0, (altSinir - y - yukseklik) / 2 - 20);
-    ctx.fillStyle = "#1b1726";
+    ctx.fillStyle = "#14181a";
     satirlar.forEach((s) => { y += boyut * 1.25; ctx.fillText(s, X, y); });
 
     // alt
-    ctx.fillStyle = "#fff"; ctx.font = "800 40px " + DISPLAY; ctx.textAlign = "center";
+    ctx.fillStyle = "#fff"; ctx.font = "40px " + DISPLAY; ctx.textAlign = "center";
     ctx.fillText("Sen de sor → yaparmi.com", W / 2, H - 90);
     ctx.textAlign = "left";
     return new Promise((ok) => c.toBlob(ok, "image/png"));

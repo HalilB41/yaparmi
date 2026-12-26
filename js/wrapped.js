@@ -1,6 +1,6 @@
 // ============================================================
 // wrapped.js — Berkay Wrapped: kişinin yıl içinde sitede yaptıklarının Spotify tarzı özeti.
-// Veriler: kendi cüzdanım (c.yil[yıl] sayaçları, rekorlar, seviye, lig kupaları),
+// Veriler: kendi cüzdanım (c.yil[yıl] sayaçları, rekorlar, seviye),
 // kapanan pozisyonlarım (borsa_gecmis, uid'ime göre tek sorgu) ve sunucu özeti (zenginlik sırası).
 // Herkese 15 Aralık'tan itibaren açılır; admin her zaman önizleyebilir.
 // ============================================================
@@ -116,11 +116,9 @@
       kart("lacivert", "🏆", "TURNUVALAR", `${y.turnuva} turnuvaya katıldın`, tk.length ? `${tk.length} kez ilk 3'e girdin, ${tk.filter((x) => x.sira === 1).length} kez şampiyon oldun.` : "Kupa çıkmadı ama katılmak da bir şeydir 🙂",
         tk.length ? `Toplam ödül: +${sayi(tk.reduce((t, x) => t + (x.odul || 0), 0))} BERKAY` : null);
     }
-    // Seviye + lig
+    // Seviye
     const sv = Oyuncu.seviye(c.xp), u = Oyuncu.unvan(sv);
-    const kupalar = (c.ligKupa || []).filter((x) => String(x.hafta).startsWith(String(YIL)));
-    kart("mor", u.ikon, "SEVİYEN", `Seviye ${sv} · ${u.ad}`, `${sayi(c.xp || 0)} XP topladın${y.xp ? ` (bu yıl ${sayi(y.xp)})` : ""}.`,
-      kupalar.length ? `Haftalık ligde ${kupalar.length} kupa: ${kupalar.filter((x) => x.sira === 1).length} şampiyonluk 👑` : null);
+    kart("mor", u.ikon, "SEVİYEN", `Seviye ${sv} · ${u.ad}`, `${sayi(c.xp || 0)} XP topladın${y.xp ? ` (bu yıl ${sayi(y.xp)})` : ""}.`);
     // Zenginlik
     const ben = ozet && ozet.kisi && ozet.kisi[c.uid || profil.uid];
     const toplamKisi = ozet && ozet.kisi ? Object.keys(ozet.kisi).length : 0;
@@ -193,7 +191,7 @@
   }
   function gorselCiz(cv, k) {
     const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
-    const DISP = '"Bricolage Grotesque", Manrope, system-ui, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
+    const DISP = '"Dela Gothic One", Figtree, system-ui, sans-serif', MONO = '"Figtree", system-ui, sans-serif';
     const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2b1a6b"); g.addColorStop(0.55, "#6d28d9"); g.addColorStop(1, "#e0457b");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     // dekor
@@ -201,10 +199,10 @@
     for (let j = 0; j < 7; j++) { ctx.beginPath(); ctx.arc(150 + j * 160, 260 + (j % 2) * 90, 60 + (j % 3) * 30, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#fff"; ctx.textAlign = "left";
-    ctx.font = `800 54px ${DISP}`; ctx.fillText("BERKAY WRAPPED", 90, 170);
+    ctx.font = `54px ${DISP}`; ctx.fillText("BERKAY WRAPPED", 90, 170);
     ctx.font = `800 54px ${MONO}`; ctx.globalAlpha = 0.7; ctx.fillText(String(YIL), 90, 240); ctx.globalAlpha = 1;
-    ctx.font = `800 96px ${DISP}`; ctx.fillText(k.ad, 90, 470);
-    ctx.font = `700 46px ${DISP}`; ctx.fillText(`${k.p.ikon} ${k.p.ad}`, 90, 560);
+    ctx.font = `96px ${DISP}`; ctx.fillText(k.ad, 90, 470);
+    ctx.font = `46px ${DISP}`; ctx.fillText(`${k.p.ikon} ${k.p.ad}`, 90, 560);
     const satirlar = [
       ["Seviye", `${k.sv} · ${k.u.ad}`],
       ["Siteye uğradığı gün", sayi(k.gun)],
@@ -218,11 +216,11 @@
     let yy = 720;
     satirlar.forEach(([a, b]) => {
       ctx.globalAlpha = 0.16; ctx.fillStyle = "#fff"; ctx.beginPath(); (ctx.roundRect ? ctx.roundRect(80, yy - 70, W - 160, 108, 26) : ctx.rect(80, yy - 70, W - 160, 108)); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.font = `700 34px ${DISP}`; ctx.textAlign = "left"; ctx.fillText(a, 120, yy);
+      ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.font = `34px ${DISP}`; ctx.textAlign = "left"; ctx.fillText(a, 120, yy);
       ctx.fillStyle = "#fff"; ctx.font = `800 42px ${MONO}`; ctx.textAlign = "right"; ctx.fillText(b, W - 120, yy + 2);
       yy += 130;
     });
-    ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = `700 36px ${DISP}`;
+    ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = `36px ${DISP}`;
     ctx.fillText("Seninkine bak → yaparmi.com/wrapped", 90, H - 110);
   }
   async function paylas(cv, k) {

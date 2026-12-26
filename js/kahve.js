@@ -25,13 +25,10 @@
   if (!hazir) { $("khIctim").disabled = true; $("khNot").textContent = "Site şu an bağlı değil, biraz sonra dene."; return; }
 
   // ---------------- Sayaç + en çok içenler ----------------
-  let oncekiToplam = null;
   function sayacCiz(v) {
     sayac = v;
     const t = $("khToplam");
-    t.textContent = para(v.toplam);
-    if (oncekiToplam !== null && v.toplam > oncekiToplam) { t.classList.remove("artti"); void t.offsetWidth; t.classList.add("artti"); }
-    oncekiToplam = v.toplam || 0;
+    OkeyTas.yaz(t, v.toplam);
     const kutu = $("khLig");
     const liste = Object.entries(v.kisi || {}).map(([uid, k]) => ({ uid, ad: k.ad, n: k.n || 0 })).filter((k) => k.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
     kutu.textContent = "";

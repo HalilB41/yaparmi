@@ -156,22 +156,45 @@
   const bolumIsaretle = () => { document.documentElement.dataset.acik = Object.keys(BOLUMLER).filter(bolumAcik).join(" "); };
   bolumIsaretle();
   const here = (location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/\/+$/, "") || "/");
-  // Logo: turuncu→pembe kare, içinde soru işareti + sarı piksel kıvılcımlar (images/logo.svg ile aynı)
+  // Logo: üstünde soru işareti olan okey taşı (images/logo.svg ile aynı)
   const ORB =
-    '<svg viewBox="0 0 64 64" aria-hidden="true"><defs>' +
-    '<linearGradient id="bmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb21f"/><stop offset=".5" stop-color="#ff6a1a"/><stop offset="1" stop-color="#ff2e7e"/></linearGradient>' +
-    '<linearGradient id="bmP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe9d6"/></linearGradient></defs>' +
-    '<rect x="4" y="4" width="56" height="56" rx="17" fill="url(#bmG)"/><rect x="4" y="4" width="56" height="28" rx="17" fill="#fff" opacity=".12"/>' +
-    '<path d="M22.5 24.5a9.5 9.5 0 1 1 14.2 8.3c-3 1.7-4.7 3.9-4.7 7.2v1.2" fill="none" stroke="url(#bmP)" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<rect x="28.2" y="45.6" width="7.6" height="7.6" rx="2" fill="#fff"/>' +
-    '<rect x="46" y="11" width="5" height="5" rx="1" fill="#ffe14d"/><rect x="52" y="17" width="3.4" height="3.4" rx=".8" fill="#ffe14d" opacity=".85"/><rect x="41" y="7.5" width="2.6" height="2.6" rx=".6" fill="#fff" opacity=".7"/></svg>';
+    '<svg viewBox="0 0 48 64" aria-hidden="true"><rect x="1" y="5" width="46" height="58" rx="9" fill="#d8ceb2"/><rect x="1" y="1" width="46" height="58" rx="9" fill="#fbf6e9"/>' +
+    '<path d="M15.5 18.5a8.7 8.7 0 1 1 12.6 7.8c-2.7 1.4-4.1 2.7-4.1 5.6" fill="none" stroke="#c0272d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="39.2" r="3.7" fill="#c0272d"/>' +
+    '<circle cx="24" cy="50" r="3.6" fill="none" stroke="#c0272d" stroke-width="2.2"/></svg>';
   const MOON = '<svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
   const SUN = '<svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 
+  // Masa renkleri (css/style.css: html[data-renk]); ilk değer açık temadaki zemin rengi
   const RENKLER = [
-    ["", "Neon turuncu", "#ff7a1a"], ["mor", "Kâhin moru", "#9d89ff"],
-    ["pembe", "Pembe", "#ff7aa8"], ["tarla", "Tarla yeşili", "#2b8a3e"],
+    ["", "Çuha yeşili", "#1f6b57"], ["mavi", "Gece mavisi", "#2a4f8f"],
+    ["visne", "Vişne", "#8a2f46"], ["komur", "Kömür", "#3a4046"],
   ];
+  // Eski temadan kalan seçim (mor, pembe, tarla…) varsa varsayılana dön
+  if (document.documentElement.dataset.renk && !RENKLER.some(([k]) => k === document.documentElement.dataset.renk)) {
+    delete document.documentElement.dataset.renk;
+    try { localStorage.removeItem("yaparmi_renk"); } catch { /* yok */ }
+  }
+
+  // ---------------- Okey taşı rakamlar ----------------
+  // OkeyTas.yaz(el, 1234) → sayıyı okey taşlarıyla yazar (ana sayfa sayaçları, kahve, söv toplamı).
+  // Sayı değişince sadece değişen taşlar yeniden konur. Ekran okuyucu düz sayıyı okur.
+  window.OkeyTas = {
+    yaz(el, sayi) {
+      const metin = Number(sayi || 0).toLocaleString("tr-TR"), eski = el.dataset.tas;
+      if (eski === metin) return;
+      el.dataset.tas = metin;
+      const okunan = document.createElement("span"); okunan.className = "visually-hidden"; okunan.textContent = metin;
+      const sira = document.createElement("span"); sira.className = "tas-sira"; sira.setAttribute("aria-hidden", "true");
+      [...metin].forEach((h, i) => {
+        if (!/\d/.test(h)) { const n = document.createElement("i"); n.className = "tas-nokta"; sira.append(n); return; }
+        const t = document.createElement("span"); t.className = "tas"; t.textContent = h;
+        if (eski !== undefined && eski[eski.length - metin.length + i] !== h) t.classList.add("yeni");
+        sira.append(t);
+      });
+      el.replaceChildren(okunan, sira);
+    },
+  };
+
   const topbar = document.createElement("header");
   topbar.className = "topbar";
   topbar.innerHTML =
@@ -186,7 +209,7 @@
     '<div class="tema-baslik">Görünüm</div>' +
     '<div class="tema-mod" role="group" aria-label="Açık / koyu">' +
     '<button type="button" data-mod="dark">🌙 Koyu</button><button type="button" data-mod="light">☀️ Açık</button></div>' +
-    '<div class="tema-baslik">Renk</div>' +
+    '<div class="tema-baslik">Masa rengi</div>' +
     '<div class="tema-renkler">' +
     RENKLER.map(([k, ad, c]) => '<button type="button" data-renk="' + k + '" title="' + ad + '" aria-label="' + ad + '" style="--sw:' + c + '"><i></i><span>' + ad + "</span></button>").join("") +
     "</div>" +
@@ -275,7 +298,11 @@
   const temaBtn = document.getElementById("themeBtn");
   const temaPanel = document.getElementById("temaPanel");
   function lsYaz(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* yok sayılabilir */ } }
+  // Telefonda tarayıcının üst çubuğu da masanın kenarıyla aynı renk olsun
+  function cubukRengi() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(root).getPropertyValue("--kenar").trim() || m.content; }
+  cubukRengi();
   function temaCiz() {
+    cubukRengi();
     temaPanel.querySelectorAll("[data-mod]").forEach((b) => b.classList.toggle("on", (root.dataset.theme || "dark") === b.dataset.mod));
     temaPanel.querySelectorAll("[data-renk]").forEach((b) => b.classList.toggle("on", (root.dataset.renk || "") === b.dataset.renk));
   }

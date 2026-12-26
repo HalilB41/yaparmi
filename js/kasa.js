@@ -235,7 +235,7 @@
   const gunStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const kisaTarih = (t) => { const [y, m, d] = t.split("-"); return `${+d} ${AYLAR[+m - 1].slice(0, 3)}`; };
   const kisaTl = (n) => (Math.abs(n) >= 1000 ? (Math.round(n / 100) / 10).toLocaleString("tr-TR") + " bin" : Math.round(n).toLocaleString("tr-TR")) + " ₺";
-  const vurgu = () => getComputedStyle(document.documentElement).getPropertyValue("--neon").trim() || "#ff7a1a";
+  const vurgu = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#195847";
   function adimBul(v) { if (v <= 0) return 25; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= v) return k * p; return 10 * p; }
   const yukari = (v) => adimBul(v / 4) * 4; // 4 eşit, yuvarlak aralık
 

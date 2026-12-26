@@ -11,7 +11,7 @@
   <meta property="og:description" content="Bir arkadaş grubunun eğlence sitesi. Kâhin'e sor, yapar mı?" />
   <meta property="og:url" content="https://yaparmi.com/" />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#06070d" />
+  <meta name="theme-color" content="#164b3d" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/images/ikon-192.png" />
@@ -20,20 +20,15 @@
   <link rel="apple-touch-icon" href="/images/ikon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <main class="page">
     <section class="home-hero">
-      <div>
-        <span class="eyebrow"><i>🔮</i> Kâhin Kanzi her şeyi bilir</span>
-        <h1>Berkay bunu<br /><span class="q">yapar mı?</span></h1>
-        <p class="lead">Aklına ne gelirse sor. Kâhin dürüst cevap verir, genelde de kötü haber olur. Sıkılırsan aşağıdaki bölümlere bak.</p>
-        <div class="hero-stats">
-          <span class="hero-stat"><span>🧠</span><span><b>Yapay zekâ</b> cevaplıyor</span></span>
-          <a class="hero-stat" href="/sohbet" id="sohbetSayfaLink"><span>💬</span><span><b>Sohbet</b>: siteye girenlerle canlı muhabbet</span></a>
-        </div>
+      <div class="hero-ust">
+        <h1>Berkay bunu yapar mı?</h1>
+        <p class="lead">Aklına ne gelirse sor. Kâhin dürüst cevap verir, genelde de kötü haber olur.</p>
       </div>
 
       <div>
@@ -44,8 +39,8 @@
 
         <div class="panel card oracle-card" id="panel-trivia">
           <div class="oracle-top">
-            <span class="oracle-avatar"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="14" r="10" fill="var(--accent)"/><circle cx="12.5" cy="10.5" r="3" fill="#fff" opacity=".55"/><path d="M21 7.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="var(--sun)"/><path d="M8 28c0-1.9 1.6-3.5 3.5-3.5h9c1.9 0 3.5 1.6 3.5 3.5z" fill="var(--sun)"/></svg></span>
-            <div><div class="oracle-name">Kâhin Kanzi</div><div class="oracle-status">Çevrimiçi · acımasız dürüst</div></div>
+            <span class="kart-kose" aria-hidden="true">K<i>&#9824;&#xFE0E;</i></span>
+            <div><div class="oracle-name">Kâhin Kanzi</div><div class="oracle-status">Acımasız ama dürüst</div></div>
           </div>
           <div class="bot-switch" role="group" aria-label="Bot seç">
             <button type="button" class="bot-btn active" data-bot="sinirsiz" aria-pressed="true">😈 Sınırsız bot</button>
@@ -63,7 +58,7 @@
           </form>
 
           <div class="answer-box" id="answer-box" aria-live="polite">
-            <span class="answer-placeholder" id="answer-placeholder">Cevap burada belirecek.</span>
+            <span class="answer-placeholder" id="answer-placeholder">Sor, kartı çevireyim</span>
             <span class="answer-text" id="answer-text"></span>
             <span class="cursor" id="cursor" hidden></span>
           </div>
@@ -111,16 +106,15 @@
     </section>
 
     <!-- Hepsiburada'da iş çıkmayan günler için (js/sov.js) -->
-    <section class="card sov-kart" id="sov" aria-labelledby="sovBaslik">
+    <section class="sov-kart" id="sov" aria-labelledby="sovBaslik">
       <div class="sov-sol">
-        <span class="eyebrow"><i>📦</i> Hepsiburada nöbeti</span>
-        <h2 id="sovBaslik">Bugün iş yok mu?</h2>
+        <h2 id="sovBaslik">Hepsiburada'da iş yok mu?</h2>
         <p>Suçlusu belli. Bas, Berkay payına düşeni alsın.</p>
         <button type="button" class="btn sov-btn" id="sovBtn">Berkay'a söv</button>
         <div class="sov-toplam" id="sovToplamKutu" hidden><b id="sovToplam">0</b><span>kere sövüldü</span></div>
         <small id="sovSayi"></small>
       </div>
-      <p class="sov-yazi bos" id="sovYazi" aria-live="polite">Henüz sövmedin. Berkay şu an çok rahat.</p>
+      <p class="sov-yazi bos" id="sovYazi" aria-live="polite"><span>Henüz sövmedin. Berkay şu an çok rahat.</span></p>
     </section>
 
     <section id="sayacBolum" hidden>

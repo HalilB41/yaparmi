@@ -6,7 +6,7 @@
   <title>yaparmi.com</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" content="#06070d" />
+  <meta name="theme-color" content="#164b3d" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <script>
     // Kâhin'e kod yazılmadan gelinmişse sayfa hiç açılmaz.
@@ -19,13 +19,13 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
     .ks-gizli { display: none !important; }
     .ks { max-width: 1100px; margin: 0 auto; padding: 18px 14px 80px; }
     .ks-kapi { min-height: 60vh; display: grid; place-items: center; text-align: center; color: var(--muted); }
-    .ks h1 { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(26px, 4vw, 38px); margin: 4px 0 2px; }
+    .ks h1 { font-family: var(--afis); font-size: clamp(26px, 4vw, 38px); margin: 4px 0 2px; }
     .ks-ust { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .ks-ay { display: flex; align-items: center; gap: 6px; }
     .ks-ay button { width: 38px; height: 38px; border-radius: 10px; }
@@ -33,8 +33,8 @@
     .ks-ozet { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .ks-kart { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
     .ks-kart small { color: var(--muted); font-weight: 700; display: block; margin-bottom: 4px; }
-    .ks-kart strong { font-family: "JetBrains Mono", monospace; font-size: 21px; }
-    .ks-iyi { color: #22c55e; } .ks-kotu { color: #f87171; } .ks-uyar { color: #fbbf24; }
+    .ks-kart strong { font-family: var(--mono); font-size: 21px; }
+    .ks-iyi { color: var(--ok); } .ks-kotu { color: var(--err); } .ks-uyar { color: #fbbf24; }
     .ks-izgara { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
     @media (max-width: 860px) { .ks-izgara { grid-template-columns: 1fr; } }
     .ks-bolum { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
@@ -45,18 +45,18 @@
     .ks-form .ks-genis { grid-column: 1 / -1; }
     .ks-sekme { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .ks-sekme button, .ks-btn { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer; }
-    .ks-sekme button.aktif, .ks-btn.ana { background: var(--neon, #ff7a1a); border-color: transparent; color: #111; }
+    .ks-sekme button.aktif, .ks-btn.ana { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
     .ks-btn.kucuk { padding: 5px 9px; font-size: 13px; }
     .ks-liste { display: flex; flex-direction: column; gap: 6px; max-height: 460px; overflow: auto; }
     .ks-satir { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); }
     .ks-satir .ks-ikon { font-size: 20px; text-align: center; }
     .ks-satir .ks-alt { color: var(--muted); font-size: 12.5px; }
-    .ks-satir .ks-tutar { font-family: "JetBrains Mono", monospace; font-weight: 800; white-space: nowrap; }
+    .ks-satir .ks-tutar { font-family: var(--mono); font-weight: 800; white-space: nowrap; }
     .ks-sil { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 12.5px; font-weight: 700; padding: 4px; }
     .ks-bar { height: 10px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
-    .ks-bar i { display: block; height: 100%; border-radius: 6px; background: var(--neon, #ff7a1a); }
+    .ks-bar i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
     .ks-kat { display: grid; grid-template-columns: 110px 1fr 90px; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 14px; }
-    .ks-kat span:last-child { text-align: right; font-family: "JetBrains Mono", monospace; }
+    .ks-kat span:last-child { text-align: right; font-family: var(--mono); }
     .ks-borc { padding: 12px; border-radius: 14px; background: var(--surface-2); margin-bottom: 8px; }
     .ks-borc-ust { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
     .ks-borc-ust b { font-size: 16px; }
@@ -77,7 +77,7 @@
     .ks-grafik .ks-izgara-cizgi { stroke: var(--line); stroke-width: 1; }
     .ks-grafik text { fill: var(--muted); font: 600 11px Manrope, sans-serif; }
     .ks-ipucu { position: absolute; pointer-events: none; background: var(--surface-3); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -110%); display: none; z-index: 2; }
-    .ks-ipucu b { font-family: "JetBrains Mono", monospace; }
+    .ks-ipucu b { font-family: var(--mono); }
   </style>
 </head>
 <body>

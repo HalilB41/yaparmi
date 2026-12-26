@@ -657,16 +657,6 @@ async function ozetHesapla(db, now, eski) {
     kisi[k.uid] = { ad: k.ad, deger: k.deger, sira: i + 1, seri: k.seri, olusturma: k.olusturma, xp: k.xp };
     if (k.kozmetik) kozmetik[k.ad] = k.kozmetik;
   });
-  // Haftalık lig: bu haftanın XP'sine göre. Hafta değişince geçen haftanın ilk 3'üne kasadan ödül.
-  const hk = haftaAnahtari(now);
-  const lig = { k: hk, liste: kisiler.filter((k) => k.haftaXp > 0).sort((a, b) => b.haftaXp - a.haftaXp).slice(0, 10).map((k) => ({ uid: k.uid, ad: k.ad, xp: k.haftaXp })) };
-  let ligGecen = (eski && eski.ligGecen) || null, ligOdendi = (eski && eski.ligOdendi) || null;
-  if (eski && eski.lig && eski.lig.k !== hk && ligOdendi !== eski.lig.k) {
-    const kazananlar = (eski.lig.liste || []).slice(0, 3).map((k, i) => ({ ...k, odul: LIG_ODUL[i] }));
-    if (kazananlar.length) await ligOde(db, now, eski.lig.k, kazananlar);
-    ligGecen = { k: eski.lig.k, kazananlar };
-    ligOdendi = eski.lig.k;
-  }
   // Turnuva: geçen haftanınki ödenmediyse öde (belge içinde "odendi" işaretiyle, iki kez ödenmez)
   const oncekiHafta = haftaAnahtari(now - 7 * 86400_000);
   let turnuvaOdendi = (eski && eski.turnuvaOdendi) || null;
@@ -676,32 +666,13 @@ async function ozetHesapla(db, now, eski) {
   const kumarS = await db.collection("borsa").doc("kumar").get();
   const kumarV = kumarS.exists ? kumarS.data() : {};
   const ozet = {
-    t: now, gecmisT, hafta: haftaListe, kozmetik, kisi, lig, ligGecen, ligOdendi, turnuvaOdendi,
+    t: now, gecmisT, hafta: haftaListe, kozmetik, kisi, turnuvaOdendi,
     jackpot: kumarV.jackpot || SLOT_JACKPOT_TABAN, sonJackpot: kumarV.sonJackpot || null,
     zengin: kisiler.slice(0, 20).map((k) => ({ uid: k.uid, ad: k.ad, deger: k.deger, kozmetik: k.kozmetik })),
     olay: (eski && eski.olay) || null,
   };
   await db.collection("borsa").doc("ozet").set(ozet);
   return ozet;
-}
-
-const LIG_ODUL = [500, 250, 100];
-async function ligOde(db, now, hafta, kazananlar) {
-  const refs = {};
-  kazananlar.forEach((k, i) => { refs["w" + i] = db.collection("borsa_cuzdan").doc(k.uid); });
-  await islem(db, now, refs, async ({ tx, d, ek, k }) => {
-    kazananlar.forEach((kz, i) => {
-      const s = ek["w" + i];
-      if (!s.exists) return;
-      const c = s.data();
-      const odul = kasaTransfer(d, c, kz.odul);
-      c.ligKupa = [{ hafta, sira: i + 1, odul, xp: kz.xp }, ...(c.ligKupa || [])].slice(0, 20);
-      const yk = yilAnahtari(now); c.yil = Object.assign({}, c.yil || {}); c.yil[yk] = Object.assign({}, c.yil[yk] || {}); c.yil[yk]["lig" + (i + 1)] = (c.yil[yk]["lig" + (i + 1)] || 0) + 1;
-      tx.set(s.ref, c);
-      k.loglar.push({ uid: kz.uid, ad: kz.ad, tur: "lig", detay: `Haftalık lig ${i + 1}.'si (${hafta} haftası, ${kz.xp} XP) → +${odul} BERKAY`, bkc: odul, btl: 0 });
-    });
-    return null;
-  });
 }
 
 async function turnuvaOde(db, now, hk) {
@@ -893,7 +864,7 @@ async function kullaniciIslem(db, kim, govde, now) {
   }, sym, def);
 }
 
-// ---------------- Oyuncu: seviye (XP), günlük görevler, haftalık lig, yıllık özet ----------------
+// ---------------- Oyuncu: seviye (XP), günlük görevler, yıllık özet ----------------
 // Hepsi cüzdanda tutulur, ek okuma gerekmez:
 //   c.xp (toplam), c.hafta {k: haftanın pazartesisi, xp}, c.gorev {g: gün, s: {id: ilerleme}, al: [alınanlar]},
 //   c.xpGun {g, kumar} (kumardan günlük XP sınırı), c.yil {"2026": {...sayaçlar}} (Berkay Wrapped için).

@@ -22,11 +22,11 @@
     .grup-switch { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; align-items: center; }
     .grup-switch small { color: var(--muted); font-weight: 700; margin-right: 2px; }
     .grup-btn { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 800; cursor: pointer; font: inherit; font-weight: 800; }
-    .grup-btn.active { background: var(--accent, #ff7a1a); color: #111; border-color: transparent; }
+    .grup-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
     .grup-sifre { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
     .grup-sifre input { flex: 1; min-width: 140px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; letter-spacing: .15em; -webkit-text-security: disc; text-security: disc; }
     .grup-sifre input::placeholder { -webkit-text-security: none; letter-spacing: normal; }
-    .grup-sifre button { padding: 9px 14px; border-radius: 12px; border: 0; background: var(--accent, #ff7a1a); color: #111; font-weight: 800; cursor: pointer; }
+    .grup-sifre button { padding: 9px 14px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 800; cursor: pointer; }
     #panel-trivia.uc-kilit .bot-switch, #panel-trivia.uc-kilit #ask-form, #panel-trivia.uc-kilit .answer-box,
     #panel-trivia.uc-kilit .ask-chips, #panel-trivia.uc-kilit .oracle-foot { display: none !important; }
     .grup-sifre .grup-hata { width: 100%; color: #f87171; font-size: 13px; font-weight: 700; }

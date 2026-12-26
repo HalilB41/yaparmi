@@ -700,3 +700,15 @@ Toplam sövülen sayısı herkesin ortak sayacıdır: `sayaclar/sov`, `api/sov.j
 Alihan'ın kahvesini içen giriş yapıp kamerayla fotoğraf çeker, sayaç 1 artar. Dosya seçme kutusu yok, sadece canlı kamera.
 Fotoğraf Cloudflare R2'ye gider (galeri ile aynı ayarlar), sayacı `api/galeri.js` artırır. Aynı kişi 10 dakikada bir
 saydırabilir. Admin her kanıtı, herkes kendi kanıtını silebilir; silinince sayaç azalır.
+
+## Tasarım: okey masası
+
+Çuha zemin, beyaz kartlar, siyah düğmeler; sayılar okey taşı (`OkeyTas.yaz(el, sayi)`, `js/site.js`), söv kutusu kırmızı kart,
+Kâhin'in cevabı sorulana kadar arkası dönük kart. Yazı tipleri: Dela Gothic One (sadece büyük başlıklar) ve Figtree.
+
+- Renkler `css/style.css` dosyasının başında. Masa renkleri: çuha yeşili, gece mavisi, vişne, kömür (üst bardaki ay/güneş düğmesi).
+- Kart içi yazılar `--ink`, `--ink-2`, `--muted` kullanır. Kartın dışına, doğrudan çuhanın üstüne yazı koyarsan seçicisini
+  dosyanın sonundaki "ÇUHANIN ÜSTÜ" listesine ekle, yoksa koyu yazı yeşilde okunmaz.
+- Logo ve ikonlar: `images/logo.svg`, `images/ikon-*.png`, `images/favicon-*.png`, `favicon.ico`.
+
+Haftalık lig (şampiyon şeridi, taç, profildeki tablo ve haftalık BERKAY ödülü) kaldırıldı.

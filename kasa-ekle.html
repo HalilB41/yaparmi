@@ -6,7 +6,7 @@
   <title>Hızlı ekle</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" content="#06070d" />
+  <meta name="theme-color" content="#164b3d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Hızlı ekle" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,7 +18,7 @@
     (function () { var ok = false; try { ok = !!localStorage.getItem("yaparmi_kasa_cihaz"); } catch (e) {} if (!ok) location.replace("/"); })();
   </script>
   <style>
-    :root { color-scheme: dark; --bg: #06070d; --kutu: #141729; --kutu2: #1c2036; --cizgi: #2a2f4a; --yazi: #eef0ff; --soluk: #8b90ad; --vurgu: #ff7a1a; --iyi: #22c55e; --kotu: #f87171; }
+    :root { color-scheme: dark; --bg: #0b2a23; --kutu: #1f3b35; --kutu2: #2d4842; --cizgi: #3c554f; --yazi: #f7f3e8; --soluk: #b4b8ab; --vurgu: #ffd25e; --iyi: #22c55e; --kotu: #f87171; }
     * { box-sizing: border-box; }
     html, body { margin: 0; background: var(--bg); color: var(--yazi); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     main { max-width: 520px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 24px; min-height: 100dvh; display: flex; flex-direction: column; gap: 14px; }
@@ -28,7 +28,7 @@
     .ozet { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .ozet div { background: var(--kutu); border: 1px solid var(--cizgi); border-radius: 14px; padding: 10px 12px; }
     .ozet small { color: var(--soluk); display: block; font-size: 12.5px; font-weight: 600; }
-    .ozet b { font: 800 19px ui-monospace, "JetBrains Mono", monospace; }
+    .ozet b { font: 800 19px system-ui, sans-serif; }
     form { display: flex; gap: 8px; }
     input { flex: 1; min-width: 0; padding: 15px 14px; font-size: 18px; border-radius: 14px; border: 1px solid var(--cizgi); background: var(--kutu2); color: var(--yazi); }
     input:focus { outline: 2px solid var(--vurgu); outline-offset: 1px; }
@@ -40,7 +40,7 @@
     .liste { display: flex; flex-direction: column; gap: 6px; }
     .satir { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; background: var(--kutu); border-radius: 12px; padding: 9px 12px; }
     .satir small { display: block; color: var(--soluk); font-size: 12.5px; }
-    .tutar { font: 800 15px ui-monospace, "JetBrains Mono", monospace; white-space: nowrap; }
+    .tutar { font: 800 15px system-ui, sans-serif; white-space: nowrap; }
     .iyi { color: var(--iyi); } .kotu { color: var(--kotu); }
     .geri { background: none; color: var(--soluk); padding: 4px; font-size: 13px; font-weight: 700; }
     .bildirim { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--kutu2); border: 1px solid var(--cizgi); padding: 10px 16px; border-radius: 12px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; }
