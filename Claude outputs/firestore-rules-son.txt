@@ -1,0 +1,629 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/kullanicilar/$(request.auth.uid)).data.rol == 'admin';
+    }
+    function hesapli() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function kullaniciAdim() {
+      return get(/databases/$(database)/documents/kullanicilar/$(request.auth.uid)).data.kullaniciAdi;
+    }
+    match /finans/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid && isAdmin();
+      match /{alt=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid && isAdmin();
+      }
+    }
+    match /sorular/{docId} {
+      allow create: if true;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+    match /kullanicilar/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kullaniciAdi', 'rol', 'olusturulmaTarihi'])
+        && request.resource.data.kullaniciAdi is string
+        && request.resource.data.kullaniciAdi.size() > 0
+        && request.resource.data.kullaniciAdi.size() <= 20
+        && request.resource.data.rol == (request.resource.data.kullaniciAdi == 'admin' ? 'admin' : 'kullanici')
+        && request.resource.data.olusturulmaTarihi == request.time;
+      allow update, delete: if false;
+    }
+    match /ahir_kullanicilar/{kullaniciAdi} {
+      allow read: if false;
+      allow create: if request.auth != null
+        && kullaniciAdi.matches('^[^\\s]{1,12}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.uid
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if false;
+    }
+    match /ahir_mesajlar/{mesajId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'kullaniciAdi', 'mesaj', 'tarih'])
+        && request.resource.data.kullaniciAdi is string
+        && request.resource.data.kullaniciAdi.matches('^[^\\s]{1,12}$')
+        && get(/databases/$(database)/documents/ahir_kullanicilar/$(request.resource.data.kullaniciAdi)).data.uid == request.auth.uid
+        && request.resource.data.mesaj is string
+        && request.resource.data.mesaj.size() > 0
+        && request.resource.data.mesaj.size() <= 300
+        && request.resource.data.tarih == request.time
+        && (
+          !exists(/databases/$(database)/documents/ahir_limits/$(request.auth.uid))
+          || request.time > get(/databases/$(database)/documents/ahir_limits/$(request.auth.uid)).data.sonMesajZamani + duration.value(3, 's')
+        );
+      allow update, delete: if false;
+    }
+    match /ahir_limits/{uid} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['sonMesajZamani'])
+        && request.resource.data.sonMesajZamani == request.time;
+    }
+    match /galeri/{fotoId} {
+      allow read: if true;
+      allow create: if (
+          (isAdmin() && request.resource.data.keys().hasOnly(['resim', 'tarih', 'yukleyen']))
+          || (hesapli()
+            && kullaniciAdim().lower() in ['atkannes', 'burger']
+            && request.resource.data.keys().hasOnly(['resim', 'tarih', 'yukleyen'])
+            && request.resource.data.yukleyen == kullaniciAdim())
+        )
+        && request.resource.data.resim is string
+        && request.resource.data.resim.size() < 900000
+        && request.resource.data.tarih == request.time;
+      allow update, delete: if isAdmin();
+    }
+    match /sosyal_hikaye/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && docId in ['ana', 'resim'];
+    }
+    match /spor/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && docId in ['karne', 'olimpiyat', 'motor'];
+    }
+    match /spor_oylar/{oyId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['hafta', 'secim', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.hafta is string
+        && oyId == request.resource.data.hafta + '_' + request.auth.uid
+        && request.resource.data.secim is int
+        && request.resource.data.secim >= 0
+        && request.resource.data.secim < 10;
+      allow update, delete: if false;
+    }
+    match /galeri_oneriler/{oneriId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['resim', 'gonderenUid', 'gonderenKullaniciAdi', 'tarih'])
+        && request.resource.data.resim is string
+        && request.resource.data.resim.size() < 900000
+        && request.resource.data.gonderenUid == request.auth.uid
+        && request.resource.data.tarih == request.time;
+    }
+    match /rekorlar/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['oyun', 'uid', 'ad', 'skor', 'tarih'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.oyun in ['boks', 'penalti', 'motor']
+        && id == request.resource.data.oyun + '_' + request.auth.uid
+        && request.resource.data.skor is int && request.resource.data.skor > 0
+        && ((request.resource.data.oyun == 'boks' && request.resource.data.skor <= 999)
+          || (request.resource.data.oyun == 'motor' && request.resource.data.skor <= 1500)
+          || (request.resource.data.oyun == 'penalti' && request.resource.data.skor <= 1000))
+        && request.resource.data.ad == get(/databases/$(database)/documents/kullanicilar/$(request.auth.uid)).data.kullaniciAdi
+        && (resource == null || request.resource.data.skor > resource.data.skor);
+      allow delete: if isAdmin();
+    }
+    match /davetler/{uid} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['davetEden', 'davetEdilen', 'tarih'])
+        && request.resource.data.davetEden is string && request.resource.data.davetEden.size() <= 20
+        && request.resource.data.davetEdilen == get(/databases/$(database)/documents/kullanicilar/$(uid)).data.kullaniciAdi
+        && request.resource.data.davetEden != request.resource.data.davetEdilen;
+      allow update, delete: if false;
+    }
+    match /sayaclar/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && docId in ['liste', 'grup'];
+    }
+    match /anketler/{id} {
+      allow read: if true;
+      allow create: if isAdmin() || (hesapli()
+        && request.resource.data.keys().hasOnly(['tur', 'baslik', 'secenekler', 'acik', 'dogru', 'acan', 'acanUid', 'tarih'])
+        && request.resource.data.tur in ['anket', 'gunun', 'rezillik']
+        && request.resource.data.baslik is string && request.resource.data.baslik.size() >= 3 && request.resource.data.baslik.size() <= 160
+        && request.resource.data.secenekler is list && request.resource.data.secenekler.size() >= 2 && request.resource.data.secenekler.size() <= 10
+        && request.resource.data.acik == true
+        && request.resource.data.dogru == null
+        && request.resource.data.acanUid == request.auth.uid
+        && request.resource.data.acan == kullaniciAdim()
+        && request.resource.data.tarih == request.time);
+      allow update: if isAdmin() || (hesapli()
+        && resource.data.acanUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acik'])
+        && request.resource.data.acik == false);
+      allow delete: if isAdmin();
+    }
+    match /anket_oylar/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['anketId', 'uid', 'kullaniciAdi', 'secim', 'tarih'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.anketId + '_' + request.auth.uid
+        && request.resource.data.kullaniciAdi == get(/databases/$(database)/documents/kullanicilar/$(request.auth.uid)).data.kullaniciAdi
+        && request.resource.data.secim is int && request.resource.data.secim >= 0 && request.resource.data.secim < 10
+        && get(/databases/$(database)/documents/anketler/$(request.resource.data.anketId)).data.acik == true
+        && request.resource.data.tarih == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /vardiyalar/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.resource.data.keys().hasOnly(['uid', 'kullaniciAdi', 'tarih', 'vardiya', 'bolum', 'tl', 'not', 'olusturma'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kullaniciAdi == get(/databases/$(database)/documents/kullanicilar/$(request.auth.uid)).data.kullaniciAdi
+        && request.resource.data.tarih is string && request.resource.data.tarih.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && id == request.resource.data.tarih + '_' + request.auth.uid
+        && request.resource.data.vardiya in ['gece', 'gunduz', 'sabah']
+        && request.resource.data.tl is int && request.resource.data.tl >= 0 && request.resource.data.tl <= 99999
+        && request.resource.data.bolum is string && request.resource.data.bolum.size() <= 30
+        && request.resource.data.not is string && request.resource.data.not.size() <= 120;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tl']);
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+    match /kart_koleksiyon/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /kart_teklif/{id} {
+      allow read: if hesapli() && (resource.data.veren == request.auth.uid || resource.data.alan == request.auth.uid);
+      allow write: if false;
+    }
+    match /berkedin_onay/{uid} {
+      allow read: if true;
+      allow write: if hesapli() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ad', 'onaylar', 't'])
+        && request.resource.data.ad == kullaniciAdim()
+        && request.resource.data.onaylar is map && request.resource.data.onaylar.size() <= 150;
+    }
+    match /berkedin_tavsiye/{id} {
+      allow read: if true;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['hedef', 'metin', 'yazanUid', 'yazan', 't'])
+        && request.resource.data.hedef is string && request.resource.data.hedef.size() <= 20
+        && request.resource.data.metin is string && request.resource.data.metin.size() >= 3 && request.resource.data.metin.size() <= 400
+        && request.resource.data.yazanUid == request.auth.uid && request.resource.data.yazan == kullaniciAdim()
+        && request.resource.data.t == request.time;
+      allow delete: if isAdmin() || (hesapli() && resource.data.yazanUid == request.auth.uid);
+    }
+    match /berkedin_ilan/{id} {
+      allow read: if true;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['baslik', 'sirket', 'maas', 'aciklama', 'yazanUid', 'yazan', 't', 'basvuranlar'])
+        && request.resource.data.baslik is string && request.resource.data.baslik.size() >= 2 && request.resource.data.baslik.size() <= 80
+        && request.resource.data.sirket is string && request.resource.data.sirket.size() >= 2 && request.resource.data.sirket.size() <= 60
+        && request.resource.data.maas is string && request.resource.data.maas.size() <= 40
+        && request.resource.data.aciklama is string && request.resource.data.aciklama.size() <= 400
+        && request.resource.data.yazanUid == request.auth.uid && request.resource.data.yazan == kullaniciAdim()
+        && request.resource.data.t == request.time
+        && request.resource.data.basvuranlar is list && request.resource.data.basvuranlar.size() == 0;
+      allow update: if hesapli()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['basvuranlar'])
+        && request.resource.data.basvuranlar.size() == resource.data.basvuranlar.size() + 1
+        && request.resource.data.basvuranlar.hasAll(resource.data.basvuranlar)
+        && kullaniciAdim() in request.resource.data.basvuranlar
+        && !(kullaniciAdim() in resource.data.basvuranlar);
+      allow delete: if isAdmin() || (hesapli() && resource.data.yazanUid == request.auth.uid);
+    }
+    match /fetih/{pinId} {
+      allow read: if true;
+      allow write: if hesapli()
+        && exists(/databases/$(database)/documents/harita/$(pinId))
+        && request.resource.data.keys().hasOnly(['sahipUid', 'sahip', 'onceki', 't'])
+        && request.resource.data.sahipUid == request.auth.uid && request.resource.data.sahip == kullaniciAdim()
+        && request.resource.data.onceki is string && request.resource.data.onceki.size() <= 40
+        && request.resource.data.t == request.time
+        && (resource == null || resource.data.sahipUid != request.auth.uid);
+      allow delete: if isAdmin();
+    }
+    match /belgesel/{docId} {
+      allow read: if hesapli();
+      allow write: if isAdmin() && docId == 'veri';
+    }
+    match /ayarlar/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && docId == 'kahin';
+      allow write: if isAdmin() && docId == 'macera'
+        && request.resource.data.keys().hasOnly(['baslangic', 'adminHepsi', 'kim'])
+        && request.resource.data.baslangic is int && request.resource.data.baslangic >= 1 && request.resource.data.baslangic <= 100
+        && request.resource.data.adminHepsi is bool;
+      allow write: if isAdmin() && docId == 'duyuru'
+        && request.resource.data.keys().hasOnly(['aktif', 'metin', 'link', 'tur', 'id', 'kim'])
+        && request.resource.data.metin is string && request.resource.data.metin.size() <= 300;
+      allow write: if isAdmin() && docId == 'bolumler'
+        && request.resource.data.keys().hasOnly(['macera', 'sosyal', 'cark', 'borsa', 'simit', 'borsaAcilis', 'kim'])
+        && request.resource.data.macera is bool && request.resource.data.sosyal is bool
+        && request.resource.data.cark is bool && request.resource.data.borsa is bool
+        && request.resource.data.simit is bool && request.resource.data.borsaAcilis is int;
+    }
+    match /kahve/{id} {
+      allow read: if hesapli();
+      allow write: if false;
+    }
+    match /cark/{docId} {
+      allow read: if true;
+      allow write: if isAdmin() && docId == 'ayarlar';
+    }
+    match /cark_sonuclari/{id} {
+      function carkAyar() {
+        return get(/databases/$(database)/documents/cark/ayarlar).data;
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && carkAyar().acik == true
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.kullaniciAdi == get(/databases/$(database)/documents/kullanicilar/$(request.auth.uid)).data.kullaniciAdi
+        && request.resource.data.odul is string
+        && request.resource.data.odul.size() > 0
+        && request.resource.data.odul.size() <= 80
+        && request.resource.data.istendi == false
+        && request.resource.data.tarih == request.time
+        && (
+          (request.resource.data.cark == 'sinirsiz'
+            && request.resource.data.keys().hasOnly(['uid', 'kullaniciAdi', 'cark', 'odul', 'maximusBileti', 'tur', 'sira', 'tarih', 'istendi'])
+            && request.resource.data.maximusBileti is bool
+            && request.resource.data.tur == carkAyar().tur
+            && request.resource.data.sira is int
+            && request.resource.data.sira >= 0
+            && request.resource.data.sira < carkAyar().hak
+            && carkAyar().get('sifirTur', -1) != carkAyar().tur
+            && id == string(carkAyar().tur) + '_' + request.auth.uid + '_s' + string(request.resource.data.sira))
+          ||
+          (request.resource.data.cark == 'maximus'
+            && request.resource.data.keys().hasOnly(['uid', 'kullaniciAdi', 'cark', 'odul', 'maximusBileti', 'bilet', 'tarih', 'istendi'])
+            && request.resource.data.maximusBileti == false
+            && request.resource.data.bilet is string
+            && id == 'mx_' + request.resource.data.bilet
+            && get(/databases/$(database)/documents/cark_sonuclari/$(request.resource.data.bilet)).data.uid == request.auth.uid
+            && get(/databases/$(database)/documents/cark_sonuclari/$(request.resource.data.bilet)).data.maximusBileti == true
+            && (!('sifirZaman' in carkAyar())
+              || get(/databases/$(database)/documents/cark_sonuclari/$(request.resource.data.bilet)).data.tarih > carkAyar().sifirZaman))
+        );
+      allow update: if request.auth != null && (
+        (resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['istendi', 'istenmeTarihi'])
+          && request.resource.data.istendi == true
+          && request.resource.data.istenmeTarihi == request.time)
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verildi']))
+      );
+      allow delete: if isAdmin();
+    }
+    match /sozler/{id} {
+      allow read: if true;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['veren', 'kime', 'metin', 'kosul', 'sonTarih', 'durum', 'kaydeden', 'kaydedenUid', 'sahitler', 'tarih', 'guncelleme', 'borcTarihi'])
+        && request.resource.data.veren is string && request.resource.data.veren.size() > 0 && request.resource.data.veren.size() <= 30
+        && request.resource.data.kime is string && request.resource.data.kime.size() <= 30
+        && request.resource.data.metin is string && request.resource.data.metin.size() > 0 && request.resource.data.metin.size() <= 200
+        && request.resource.data.kosul is string && request.resource.data.kosul.size() <= 200
+        && request.resource.data.sonTarih is string
+        && (request.resource.data.sonTarih == '' || request.resource.data.sonTarih.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && request.resource.data.kaydedenUid == request.auth.uid
+        && request.resource.data.kaydeden == kullaniciAdim()
+        && request.resource.data.sahitler == []
+        && request.resource.data.tarih == request.time
+        && request.resource.data.guncelleme == request.time
+        && ((request.resource.data.durum == 'bekliyor' && !('borcTarihi' in request.resource.data))
+          || (request.resource.data.durum == 'borc' && request.resource.data.borcTarihi == request.time));
+      allow update: if isAdmin() || (hesapli() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'guncelleme', 'degistiren', 'borcTarihi'])
+          && request.resource.data.guncelleme == request.time
+          && request.resource.data.degistiren == kullaniciAdim()
+          && (
+            (resource.data.durum == 'bekliyor' && request.resource.data.durum == 'borc'
+              && request.resource.data.borcTarihi == request.time)
+            || (resource.data.durum == 'bekliyor' && request.resource.data.durum == 'yandi'
+              && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['borcTarihi']))
+            || (resource.data.durum == 'borc' && request.resource.data.durum == 'odendi'
+              && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['borcTarihi'])
+              && exists(/databases/$(database)/documents/soz_kanitlar/$(id)))
+          ))
+        ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sahitler'])
+          && resource.data.durum in ['bekliyor', 'borc']
+          && !(kullaniciAdim() in resource.data.sahitler)
+          && request.resource.data.sahitler.size() == resource.data.sahitler.size() + 1
+          && request.resource.data.sahitler.hasAll(resource.data.sahitler)
+          && kullaniciAdim() in request.resource.data.sahitler)
+      ));
+      allow delete: if isAdmin() || (hesapli()
+        && resource.data.kaydedenUid == request.auth.uid
+        && resource.data.durum == 'bekliyor'
+        && resource.data.sahitler.size() == 0);
+    }
+    match /soz_kanitlar/{id} {
+      allow read: if true;
+      allow create: if hesapli()
+        && get(/databases/$(database)/documents/sozler/$(id)).data.durum == 'borc'
+        && request.resource.data.keys().hasOnly(['resim', 'yukleyen', 'yukleyenUid', 'tarih'])
+        && request.resource.data.resim is string
+        && request.resource.data.resim.size() < 900000
+        && request.resource.data.yukleyenUid == request.auth.uid
+        && request.resource.data.yukleyen == kullaniciAdim()
+        && request.resource.data.tarih == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /borsa/{docId} {
+      allow read: if docId == 'ozet' || ((docId in ['durum', 'ekonomi', 'coinler'] || docId.matches('durum_[A-Z0-9]+')) && request.auth != null) || isAdmin();
+      allow write: if false;
+    }
+    match /borsa_grafik/{gun} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /borsa_market/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /borsa_cuzdan/{uid} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /borsa_gecmis/{id} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /borsa_siparis/{id} {
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /tahmin/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /tahmin_bahis/{id} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /borsa_log/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /duello/{id} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /itiraf_yayin/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /itiraf_bekleyen/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /itiraf_limit/{id} {
+      allow read, write: if false;
+    }
+    match /borsa_turnuva/{id} {
+      allow read, write: if false;
+    }
+    function wikiMetinGecerli(d) {
+      return d.baslik is string && d.baslik.size() >= 2 && d.baslik.size() <= 60
+        && d.metin is string && d.metin.size() >= 1 && d.metin.size() <= 8000
+        && d.resimVar is bool;
+    }
+    match /wiki/{slug} {
+      allow read: if true;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['baslik', 'metin', 'surum', 'olusturan', 'olusturanUid', 'olusturma', 'guncelleyen', 'guncelleyenUid', 'guncelleme', 'resimVar'])
+        && wikiMetinGecerli(request.resource.data)
+        && request.resource.data.surum == 1
+        && request.resource.data.olusturanUid == request.auth.uid
+        && request.resource.data.olusturan == kullaniciAdim()
+        && request.resource.data.guncelleyenUid == request.auth.uid
+        && request.resource.data.guncelleyen == kullaniciAdim()
+        && request.resource.data.olusturma == request.time
+        && request.resource.data.guncelleme == request.time
+        && existsAfter(/databases/$(database)/documents/wiki_gecmis/$(slug + '_1'));
+      allow update: if hesapli()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['metin', 'surum', 'guncelleyen', 'guncelleyenUid', 'guncelleme', 'resimVar'])
+        && wikiMetinGecerli(request.resource.data)
+        && request.resource.data.surum == resource.data.surum + 1
+        && request.resource.data.guncelleyenUid == request.auth.uid
+        && request.resource.data.guncelleyen == kullaniciAdim()
+        && request.resource.data.guncelleme == request.time
+        && existsAfter(/databases/$(database)/documents/wiki_gecmis/$(slug + '_' + string(request.resource.data.surum)));
+      allow delete: if isAdmin();
+    }
+    match /wiki_gecmis/{id} {
+      allow read: if true;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['slug', 'baslik', 'metin', 'surum', 'yazan', 'yazanUid', 'tarih', 'ozet', 'fark'])
+        && request.resource.data.yazanUid == request.auth.uid
+        && request.resource.data.yazan == kullaniciAdim()
+        && request.resource.data.tarih == request.time
+        && request.resource.data.ozet is string && request.resource.data.ozet.size() <= 100
+        && request.resource.data.fark is int
+        && request.resource.data.surum is int
+        && id == request.resource.data.slug + '_' + string(request.resource.data.surum)
+        && getAfter(/databases/$(database)/documents/wiki/$(request.resource.data.slug)).data.surum == request.resource.data.surum
+        && getAfter(/databases/$(database)/documents/wiki/$(request.resource.data.slug)).data.metin == request.resource.data.metin;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /wiki_resim/{slug} {
+      allow read: if true;
+      allow create, update: if hesapli()
+        && request.resource.data.keys().hasOnly(['resim', 'yukleyen', 'yukleyenUid', 'tarih'])
+        && request.resource.data.resim is string
+        && request.resource.data.resim.size() < 400000
+        && request.resource.data.yukleyenUid == request.auth.uid
+        && request.resource.data.yukleyen == kullaniciAdim()
+        && request.resource.data.tarih == request.time;
+      allow delete: if isAdmin();
+    }
+    match /olasi_soru/{soruId} {
+      function oyYolu() {
+        return /databases/$(database)/documents/olasi_oy/$(soruId + '_' + request.auth.uid);
+      }
+      allow read: if true;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['soru', 'ekleyen', 'ekleyenUid', 'tarih', 'sayim', 'toplam'])
+        && request.resource.data.soru is string
+        && request.resource.data.soru.size() >= 8 && request.resource.data.soru.size() <= 141
+        && request.resource.data.ekleyenUid == request.auth.uid
+        && request.resource.data.ekleyen == kullaniciAdim()
+        && request.resource.data.tarih == request.time
+        && request.resource.data.sayim == {}
+        && request.resource.data.toplam == 0;
+      allow update: if hesapli()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sayim', 'toplam'])
+        && request.resource.data.toplam == resource.data.toplam + 1
+        && !exists(oyYolu())
+        && existsAfter(oyYolu())
+        && request.resource.data.sayim.diff(resource.data.sayim).affectedKeys().hasOnly([getAfter(oyYolu()).data.secim])
+        && request.resource.data.sayim[getAfter(oyYolu()).data.secim] == resource.data.sayim.get(getAfter(oyYolu()).data.secim, 0) + 1;
+      allow delete: if isAdmin() || (hesapli() && resource.data.ekleyenUid == request.auth.uid);
+    }
+    match /olasi_oy/{id} {
+      allow read: if request.auth != null;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['soruId', 'uid', 'secim', 'tarih'])
+        && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.soruId + '_' + request.auth.uid
+        && request.resource.data.secim is string
+        && request.resource.data.secim.size() >= 1 && request.resource.data.secim.size() <= 20
+        && request.resource.data.tarih == request.time
+        && exists(/databases/$(database)/documents/olasi_soru/$(request.resource.data.soruId));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    match /harita/{id} {
+      allow read: if true;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['baslik', 'ne', 'hikaye', 'emoji', 'lat', 'lng', 'ekleyen', 'ekleyenUid', 'tarih', 'resimVar'])
+        && request.resource.data.baslik is string && request.resource.data.baslik.size() >= 2 && request.resource.data.baslik.size() <= 60
+        && request.resource.data.ne is string && request.resource.data.ne.size() <= 40
+        && request.resource.data.hikaye is string && request.resource.data.hikaye.size() <= 600
+        && request.resource.data.emoji is string && request.resource.data.emoji.size() <= 8
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.resimVar is bool
+        && request.resource.data.ekleyenUid == request.auth.uid
+        && request.resource.data.ekleyen == kullaniciAdim()
+        && request.resource.data.tarih == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() || (hesapli() && resource.data.ekleyenUid == request.auth.uid);
+    }
+    match /harita_resim/{id} {
+      allow read: if true;
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['resim', 'yukleyenUid'])
+        && request.resource.data.resim is string
+        && request.resource.data.resim.size() < 400000
+        && request.resource.data.yukleyenUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/harita/$(id)).data.ekleyenUid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isAdmin() || (hesapli() && resource.data.yukleyenUid == request.auth.uid);
+    }
+    match /macera_skor/{id} {
+      allow read: if true;
+      allow create, update: if hesapli()
+        && request.resource.data.keys().hasOnly(['uid', 'ad', 'bolum', 'sure', 'olum', 'burger', 'tarih'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ad == kullaniciAdim()
+        && request.resource.data.bolum is int && request.resource.data.bolum >= 1 && request.resource.data.bolum <= 11
+        && id == request.auth.uid + '_' + string(request.resource.data.bolum)
+        && request.resource.data.sure is int && request.resource.data.sure >= 5000 && request.resource.data.sure <= 3600000
+        && request.resource.data.olum is int && request.resource.data.burger is int
+        && request.resource.data.tarih == request.time
+        && (resource == null || request.resource.data.sure < resource.data.sure);
+      allow delete: if isAdmin();
+    }
+    match /macera_skor2/{id} {
+      allow read: if true;
+      allow create, update: if hesapli()
+        && request.resource.data.keys().hasOnly(['uid', 'ad', 'bolum', 'sure', 'olum', 'burger', 'tarih'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ad == kullaniciAdim()
+        && request.resource.data.bolum is int && request.resource.data.bolum >= 1 && request.resource.data.bolum <= 100
+        && id == request.auth.uid + '_' + string(request.resource.data.bolum)
+        && request.resource.data.sure is int && request.resource.data.sure >= 5000 && request.resource.data.sure <= 3600000
+        && request.resource.data.olum is int && request.resource.data.burger is int
+        && request.resource.data.tarih == request.time
+        && (resource == null || request.resource.data.sure < resource.data.sure);
+      allow delete: if isAdmin();
+    }
+    match /evren/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if hesapli() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ad', 'avatar', 'x', 'y', 'son'])
+        && request.resource.data.ad == kullaniciAdim()
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 8
+        && request.resource.data.x is number && request.resource.data.y is number
+        && request.resource.data.son == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    match /ses_oda/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if hesapli() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ad', 'oda', 'mik', 'son'])
+        && request.resource.data.ad == kullaniciAdim()
+        && request.resource.data.oda in ['genel', 'oyun', 'gece']
+        && request.resource.data.mik is bool
+        && request.resource.data.son == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    match /ses_sinyal/{id} {
+      allow read: if request.auth != null && (resource.data.kimden == request.auth.uid || resource.data.kime == request.auth.uid);
+      allow create, update: if hesapli() && (
+        (request.resource.data.kimden == request.auth.uid
+          && request.resource.data.keys().hasOnly(['kimden', 'kime', 'oda', 'offer', 'answer', 't'])
+          && request.resource.data.kime is string
+          && request.resource.data.oda in ['genel', 'oyun', 'gece']
+          && request.resource.data.offer is string && request.resource.data.offer.size() < 30000)
+        || (resource != null && resource.data.kime == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer'])
+          && request.resource.data.answer is string && request.resource.data.answer.size() < 30000));
+      allow delete: if request.auth != null && (resource.data.kimden == request.auth.uid || resource.data.kime == request.auth.uid);
+    }
+    match /evren_sinyal/{id} {
+      allow read: if request.auth != null && (resource.data.kimden == request.auth.uid || resource.data.kime == request.auth.uid);
+      allow create: if hesapli()
+        && request.resource.data.keys().hasOnly(['kimden', 'kime', 'offer', 'answer', 't'])
+        && request.resource.data.kimden == request.auth.uid
+        && request.resource.data.kime is string
+        && request.resource.data.offer is string && request.resource.data.offer.size() < 30000;
+      allow update: if hesapli() && (
+        (resource.data.kimden == request.auth.uid
+          && request.resource.data.keys().hasOnly(['kimden', 'kime', 'offer', 'answer', 't'])
+          && request.resource.data.kimden == request.auth.uid
+          && request.resource.data.offer is string && request.resource.data.offer.size() < 30000)
+        || (resource.data.kime == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer'])
+          && request.resource.data.answer is string && request.resource.data.answer.size() < 30000));
+      allow delete: if request.auth != null && (resource.data.kimden == request.auth.uid || resource.data.kime == request.auth.uid);
+    }
+  }
+}

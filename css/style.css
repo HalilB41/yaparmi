@@ -3314,8 +3314,27 @@ html[data-bolum]:not([data-girebilir]) main { display: none; }
   font-family: var(--display); font-weight: 800; font-size: clamp(1.3rem, 2.9vw, 1.9rem); line-height: 1.22; letter-spacing: -0.02em; text-wrap: balance;
 }
 .sov-yazi.bos { background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 1.1rem; letter-spacing: 0; }
+.sov-yazi.uzun { font-size: clamp(1.1rem, 2.1vw, 1.4rem); line-height: 1.32; }
 .sov-yazi.vur { animation: sov-vur .32s cubic-bezier(.2, 1.5, .4, 1); }
 @keyframes sov-vur { from { transform: scale(.94) rotate(-1.2deg); opacity: .4; } }
+
+#sov { scroll-margin-top: 96px; }
+.sov-toplam { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; }
+.sov-toplam b { font: 800 clamp(2rem, 4.4vw, 2.8rem)/1 var(--display); letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.sov-toplam span { font-weight: 800; color: var(--ink-2); }
+.sov-toplam:not([hidden]) + small { margin-top: 6px; }
+/* Admin → İçerik: laf listesi (js/sov-admin.js) */
+.sov-yeni { display: grid; gap: 6px; font-weight: 700; font-size: .85rem; }
+.sov-yeni textarea { width: 100%; resize: vertical; }
+.sov-ekle-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 10px; }
+#sovEkSayi { margin: 14px 0 4px; font-size: 1rem; }
+.sov-liste { max-height: 420px; overflow: auto; }
+.sov-satir { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.sov-satir:first-child { border-top: 0; }
+.sov-satir span { overflow-wrap: anywhere; }
+.sov-hazir { margin-top: 14px; }
+.sov-hazir summary { cursor: pointer; font-weight: 800; }
+.sov-hazir ol { margin: 10px 0 0; padding-left: 26px; color: var(--ink-2); font-size: .9rem; line-height: 1.6; }
 
 /* =========================================================
    ALİHAN'IN ENAYİ KAHVESİ (kahve.html, js/kahve.js)

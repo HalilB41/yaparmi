@@ -76,6 +76,7 @@
             <a href="#borsa/fiyat"><i>🤖</i><b>Fiyat ve piyasa yapıcı</b><span>Fiyat ver, rota çiz, MM ayarla</span></a>
             <a href="#borsa/market"><i>🛒</i><b>Market</b><span>Siparişler ve ürünler</span></a>
             <a href="#galeri/oneri"><i>📸</i><b>Galeriye fotoğraf</b><span>Önerileri onayla ya da direkt ekle</span></a>
+            <a href="#icerik"><i>🤬</i><b>Berkay'a söv lafları</b><span>Rastgele çıkan laflara yenisini ekle</span></a>
             <a href="#icerik"><i>⏱️</i><b>Sayaçlar</b><span>"Berkay ehliyet alalı X gün"</span></a>
             <a href="#ekonomi"><i>🎁</i><b>Ödüller</b><span>Günlük ödül, çark dilimleri</span></a>
             <a href="#kahin"><i>🔮</i><b>Kâhin'e sorulanlar</b><span>Kim ne sordu, bot ne dedi</span></a>
@@ -437,7 +438,20 @@
 
       <!-- ================= İÇERİK ================= -->
       <section class="adm-panel admin-grid" data-panel="icerik" hidden>
-        <div class="adm-intro wide"><b>📝 İçerik</b> Sosyal Hayat hikâyesi ve ana sayfadaki zaman sayaçları ("Berkay ehliyet alalı X gün").</div>
+        <div class="adm-intro wide"><b>📝 İçerik</b> "Berkay'a söv" lafları, Sosyal Hayat hikâyesi ve ana sayfadaki zaman sayaçları ("Berkay ehliyet alalı X gün").</div>
+        <div class="panel card admin-section wide">
+          <h2>🤬 Berkay'a söv lafları</h2>
+          <p class="muted">Ana sayfadaki düğmeye basınca bunlardan rastgele biri çıkar. Birden fazla eklemek için her satıra bir laf yaz.</p>
+          <label class="sov-yeni">Yeni laf <textarea id="sovYeni" rows="3" placeholder="ör. Sen gruba girdin, koca depo çürüdü."></textarea></label>
+          <div class="sov-ekle-alt">
+            <button type="button" class="admin-btn publish" id="sovEkle">➕ Ekle</button>
+            <label class="kahin-bot-ac"><input type="checkbox" id="sovHazirAcik" checked /> Hazır laflar da çıksın</label>
+          </div>
+          <p class="suggest-status" id="sovDurum" role="status"></p>
+          <h3 id="sovEkSayi">Senin eklediklerin</h3>
+          <div class="sov-liste" id="sovAdmin"><p class="muted">Yükleniyor…</p></div>
+          <details class="sov-hazir"><summary id="sovHazirSayi">Hazır lafları gör</summary><ol id="sovHazirListe"></ol></details>
+        </div>
         <div class="panel card admin-section wide">
           <h2>🎬 Grup Belgeseli</h2>
           <p class="muted">Belgesel verisini (belgesel.json) buradan yükle. Yükleyince <a href="/belgesel">/belgesel</a> sayfasında sadece giriş yapmış üyeler izleyebilir. Dosyayı sitenin klasörüne koyma, oradan internete çıkar.</p>
@@ -613,6 +627,8 @@
   <script src="js/kahin-ayar-admin.js"></script>
   <script src="js/duyuru-admin.js"></script>
   <script src="js/bolum-admin.js"></script>
+  <script src="js/sov.js"></script>
+  <script src="js/sov-admin.js"></script>
   <script src="js/macera-seviye.js"></script>
   <script src="js/macera-seviye2.js"></script>
   <script src="js/macera-admin.js"></script>

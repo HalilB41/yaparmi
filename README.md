@@ -690,7 +690,10 @@ Ders, Ehliyet ve Bingo sayfaları kaldırıldı (`/ders`, `/ehliyet`, `/bingo` a
 
 ## Berkay'a söv (ana sayfa)
 
-Hepsiburada'da iş çıkmayan günler için düğme. Laflar `js/sov.js` içindeki `SOVGULER` listesinde; yeni satır ekle, yeter.
+Hepsiburada'da iş çıkmayan günler için düğme (menüde de var, `/#sov`). Çıkan laflar **Admin → 📝 İçerik → Berkay'a söv
+lafları**ndan eklenir ve silinir; istersen hazır laflar kapatılır, sadece senin eklediklerin çıkar. Hazır laflar `js/sov.js`
+içindeki `SOVGULER` listesinde. Eklenenler Firestore `ayarlar/kahin` belgesinde (`sovEk`, `sovHazir`).
+Toplam sövülen sayısı herkesin ortak sayacıdır: `sayaclar/sov`, `api/sov.js` artırır (tıklar birkaç saniyede bir toplu gider).
 
 ## Alihan'ın Enayi Kahvesi (`/kahve`)
 

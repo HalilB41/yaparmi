@@ -140,7 +140,7 @@
   // Menü, logo, tema düğmesi ve Giriş Yap butonu buradan eklenir; sayfaların
   // HTML'inde sadece kendi içerikleri var.
   const NAV = [
-    ["/", "Kâhin"], ["/sohbet", "Sohbet"], ["/galeri", "Galeri"], ["/kahve", "Kahve"],
+    ["/", "Kâhin"], ["/sohbet", "Sohbet"], ["/galeri", "Galeri"], ["/kahve", "Kahve"], ["/#sov", "Berkay'a söv"],
     ["/macera", "Macera"], ["/sosyal", "Sosyal hayat"], ["/borsa", "Borsa"], ["/cark", "Çark"],
   ];
 
@@ -242,7 +242,7 @@
   // Sadece dar ekranda görünür (CSS: .alt-bar). Üstteki yatay menü telefonda gizlenir.
   // Çubukta sadece hep açık olan bölümler var; kilidi açılan oyunlar ve borsa "Menü"de çıkar.
   const ALT = [["/", "🔮", "Kâhin"], ["/sohbet", "🎧", "Sohbet"], ["/kahve", "☕", "Kahve"], ["/galeri", "🖼️", "Galeri"]];
-  const IKON = { "/": "🔮", "/sohbet": "🎧", "/macera": "🎮", "/sosyal": "🎭", "/galeri": "🖼️", "/kahve": "☕", "/borsa": "📈", "/cark": "🎡" };
+  const IKON = { "/": "🔮", "/sohbet": "🎧", "/macera": "🎮", "/sosyal": "🎭", "/galeri": "🖼️", "/kahve": "☕", "/#sov": "🤬", "/borsa": "📈", "/cark": "🎡" };
   const altBar = document.createElement("nav");
   altBar.className = "alt-bar";
   altBar.setAttribute("aria-label", "Hızlı menü");
@@ -264,7 +264,7 @@
   const altBtn = document.getElementById("altMenuBtn");
   const altKapat = () => { altSayfa.hidden = true; altBtn.setAttribute("aria-expanded", "false"); };
   altBtn.addEventListener("click", () => { altSayfa.hidden = !altSayfa.hidden; altBtn.setAttribute("aria-expanded", String(!altSayfa.hidden)); });
-  altSayfa.addEventListener("click", (e) => { if (e.target === altSayfa) altKapat(); });
+  altSayfa.addEventListener("click", (e) => { if (e.target === altSayfa || e.target.closest("a")) altKapat(); }); // "/#sov" aynı sayfada kalır, menü kapansın
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !altSayfa.hidden) altKapat(); });
 
   // Tema: açık / koyu / sistem + renk. Seçim hatırlanır (sayfaların <head>'indeki küçük
