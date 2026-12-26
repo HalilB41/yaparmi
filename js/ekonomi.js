@@ -214,6 +214,7 @@
   // ---------------- Son dakika bandı (admin "olay" yayınlayınca, her sayfada) ----------------
   function olayGoster(o) {
     if (!o || !o.t || Date.now() - o.t > 30 * 60000) return;
+    if (window.YaparmiBolum && !YaparmiBolum.acikMi("borsa")) return; // borsa kilitliyken link boşa çıkar
     try { if (localStorage.getItem("yaparmi_olay_kapandi") === String(o.t)) return; } catch { /* yok */ }
     let bant = document.getElementById("ekOlay");
     if (!bant) {

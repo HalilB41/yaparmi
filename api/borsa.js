@@ -137,6 +137,20 @@ class Hata extends Error {
   constructor(mesaj, kod = 400) { super(mesaj); this.kod = kod; }
 }
 
+// ---------------- Kilit (Admin → 🎮 Oyunlar) ----------------
+// ayarlar/bolumler { borsa, cark: true = açık, borsaAcilis: borsanın son açıldığı an (ms) }. Belge yoksa kilitli.
+// Borsa kilitliyken: admin dışında kimse işlem yapamaz, grubun coinlerinin fiyatı donar, kimse likide olmaz
+// (kapatamadığı pozisyon yüzünden kimse para kaybetmesin). Açılınca kilitli geçen süre geriye dönük işlenmez.
+const BORSA_KILITLI = ["tick", "tickHepsi", "spotAl", "spotSat", "pozAc", "pozKapat", "marketAl"];
+let kilit = { t: 0, borsa: true, cark: true, acilis: 0 };
+async function kilitOku(db, now) {
+  if (now - kilit.t < 10_000) return kilit;
+  const s = await db.collection("ayarlar").doc("bolumler").get();
+  const v = s.exists ? s.data() : {};
+  kilit = { t: now, borsa: v.borsa === true, cark: v.cark === true, acilis: Number(v.borsaAcilis) || 0 };
+  return kilit;
+}
+
 // ---------------- Firebase ----------------
 function firebase() {
   if (!getApps().length) {
@@ -322,6 +336,7 @@ function rotaHedef(rota, t) {
 
 // Likidasyon kontrolü: teminatın %90'ı eriyen pozisyon zorla kapatılır (fiyatı da iter → zincirleme)
 function likidasyonlar(d, t, kapananlar) {
+  if (!kilit.borsa || t < kilit.acilis) return; // borsa kilitliyken kimse likide olmaz
   for (let tur = 0; tur < 60; tur++) {
     let bulundu = null;
     for (const poz of Object.values(d.poz)) {
@@ -420,7 +435,8 @@ function ilerlet(d, gizli, now, kapananlar) {
     d.disZaman = now;
     return;
   }
-  if (!d.acik) { d.sonTick = now; return; }
+  if (!d.acik || !kilit.borsa) { d.sonTick = now; return; }
+  if (kilit.acilis > d.sonTick) d.sonTick = Math.min(now, kilit.acilis); // kilitli geçen süreyi atla
   if (now - d.sonTick > MAX_GERI_MS) d.sonTick = now - MAX_GERI_MS;
   const adim = Math.floor((now - d.sonTick) / ADIM_MS);
   for (let i = 1; i <= adim; i++) {
@@ -2322,6 +2338,11 @@ export default async function handler(req, res) {
       profilOnbellek.set(karar.uid, p);
     }
     const kim = { uid: karar.uid, ad: p.ad, admin: p.admin };
+    await kilitOku(db, now);
+    if (!kim.admin) {
+      if (!kilit.borsa && BORSA_KILITLI.includes(tur)) throw new Hata("Borsa şu an kilitli. Admin açınca devam edersin, paran duruyor.", 403);
+      if (!kilit.cark && tur === "carkCevir") throw new Hata("Çark şu an kilitli.", 403);
+    }
 
     let sonuc;
     if (tur === "adminRekorSifirla") {
@@ -2358,4 +2379,4 @@ export default async function handler(req, res) {
 }
 
 // Testler için dışa açık matematik
-export const _ic = { kartIslem, KART_NADIR, KART_SET, rekorSifirla, itirafIslem, itirafIz, ruletAn, ruletSonuc, ruletCarpan, slotDegerlendir, SLOT_SEMBOL, SLOT_AGIRLIK, turnuvaOyunu, TURNUVA, minesCarpan, minesBombalar, bjToplam, bjDeste, PLINKO, oyuncuOlay, seviyeHesap, gunGorevleri, haftaAnahtari, GOREVLER, kumarIslem, crashAn, crashNoktasi, CRASH, ozetBelki, ozetHesapla, coinListesi, VARSAYILAN_COINLER, bakiye, ekonomiIslem, ekonomiAdminIslem, EKONOMI_VARSAYILAN, mmAdim, kullaniciIslem, adminIslem, egriAl, egriSat, egriShortAc, egriGeriAl, pozPnl, likFiyati, ilerlet, yeniDurum, mumYaz, likidasyonlar, pozKapatIc, rotaHedef };
+export const _ic = { kilitAyarla: (k) => { kilit = { t: 0, borsa: true, cark: true, acilis: 0, ...k }; }, kilitOku, kartIslem, KART_NADIR, KART_SET, rekorSifirla, itirafIslem, itirafIz, ruletAn, ruletSonuc, ruletCarpan, slotDegerlendir, SLOT_SEMBOL, SLOT_AGIRLIK, turnuvaOyunu, TURNUVA, minesCarpan, minesBombalar, bjToplam, bjDeste, PLINKO, oyuncuOlay, seviyeHesap, gunGorevleri, haftaAnahtari, GOREVLER, kumarIslem, crashAn, crashNoktasi, CRASH, ozetBelki, ozetHesapla, coinListesi, VARSAYILAN_COINLER, bakiye, ekonomiIslem, ekonomiAdminIslem, EKONOMI_VARSAYILAN, mmAdim, kullaniciIslem, adminIslem, egriAl, egriSat, egriShortAc, egriGeriAl, pozPnl, likFiyati, ilerlet, yeniDurum, mumYaz, likidasyonlar, pozKapatIc, rotaHedef };

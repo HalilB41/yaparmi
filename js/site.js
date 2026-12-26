@@ -34,7 +34,7 @@
       if (document.getElementById("kotaBant")) return;
       const b = document.createElement("div");
       b.id = "kotaBant"; b.className = "kota-bant"; b.setAttribute("role", "status");
-      b.innerHTML = "<b>😴 Site bugünlük dinleniyor</b><span>Ücretsiz veri sınırı doldu. Borsa, galeri, profil gibi kısımlar Türkiye saatiyle <b>" + donusSaati() + "</b>'de geri gelir (şimdilik son görülen bilgiler gösteriliyor). Kâhin ve oyunlar çalışıyor.</span>";
+      b.innerHTML = "<b>😴 Site bugünlük dinleniyor</b><span>Ücretsiz veri sınırı doldu. Borsa, galeri, profil gibi kısımlar Türkiye saatiyle <b>" + donusSaati() + "</b>'de geri gelir (şimdilik son görülen bilgiler gösteriliyor). Kâhin çalışıyor.</span>";
       const x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Kapat");
       x.addEventListener("click", () => b.remove());
       b.appendChild(x);
@@ -140,9 +140,21 @@
   // Menü, logo, tema düğmesi ve Giriş Yap butonu buradan eklenir; sayfaların
   // HTML'inde sadece kendi içerikleri var.
   const NAV = [
-    ["/", "Kâhin"], ["/sohbet", "Sohbet"], ["/macera", "Macera"], ["/sosyal", "Sosyal hayat"], ["/galeri", "Galeri"],
-    ["/borsa", "Borsa"], ["/cark", "Çark"],
+    ["/", "Kâhin"], ["/sohbet", "Sohbet"], ["/galeri", "Galeri"], ["/kahve", "Kahve"],
+    ["/macera", "Macera"], ["/sosyal", "Sosyal hayat"], ["/borsa", "Borsa"], ["/cark", "Çark"],
   ];
+
+  // ---------------- Kilitli bölümler (admin → 🎮 Oyunlar) ----------------
+  // ayarlar/bolumler { macera, sosyal, cark, borsa, simit } → true = herkese açık, yoksa/false = kilitli.
+  // Kilitli bölümün linkleri gizlenir (style.css: html[data-acik]), sayfası "kilitli" ekranı gösterir,
+  // oyunun kodu hiç yüklenmez. Admin kilitliyken de girebilir. Borsa ve BERKAY çarkı ayrıca sunucuda kilitli (api/borsa.js).
+  const BOLUMLER = { macera: "Macera", sosyal: "Sosyal hayat", cark: "Çark", borsa: "Borsa", simit: "Simit İmparatorluğu" };
+  const BOLUM_LS = "yaparmi_bolum";
+  let bolumDurum = null; // null = henüz bilinmiyor → kilitli sayılır
+  try { bolumDurum = JSON.parse(localStorage.getItem(BOLUM_LS) || "null"); } catch { /* yok */ }
+  const bolumAcik = (k) => !!bolumDurum && bolumDurum[k] === true;
+  const bolumIsaretle = () => { document.documentElement.dataset.acik = Object.keys(BOLUMLER).filter(bolumAcik).join(" "); };
+  bolumIsaretle();
   const here = (location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/\/+$/, "") || "/");
   // Logo: turuncu→pembe kare, içinde soru işareti + sarı piksel kıvılcımlar (images/logo.svg ile aynı)
   const ORB =
@@ -228,8 +240,9 @@
 
   // ---------------- Telefon: alt menü çubuğu + "Menü" sayfası ----------------
   // Sadece dar ekranda görünür (CSS: .alt-bar). Üstteki yatay menü telefonda gizlenir.
-  const ALT = [["/", "🔮", "Kâhin"], ["/borsa", "📈", "Borsa"], ["/macera", "🎮", "Macera"], ["/cark", "🎡", "Çark"]];
-  const IKON = { "/": "🔮", "/sohbet": "🎧", "/macera": "🎮", "/sosyal": "🎭", "/galeri": "🖼️", "/borsa": "📈", "/cark": "🎡" };
+  // Çubukta sadece hep açık olan bölümler var; kilidi açılan oyunlar ve borsa "Menü"de çıkar.
+  const ALT = [["/", "🔮", "Kâhin"], ["/sohbet", "🎧", "Sohbet"], ["/kahve", "☕", "Kahve"], ["/galeri", "🖼️", "Galeri"]];
+  const IKON = { "/": "🔮", "/sohbet": "🎧", "/macera": "🎮", "/sosyal": "🎭", "/galeri": "🖼️", "/kahve": "☕", "/borsa": "📈", "/cark": "🎡" };
   const altBar = document.createElement("nav");
   altBar.className = "alt-bar";
   altBar.setAttribute("aria-label", "Hızlı menü");
@@ -618,4 +631,79 @@
       authToggle.textContent = "Bağlı değil";
     }
   }
+
+  // ---------------- Kilitli bölümler: canlı durum + sayfa kapısı ----------------
+  const bolumDinleyen = [];
+  window.YaparmiBolum = {
+    BOLUMLER,
+    acikMi: bolumAcik,
+    durum: () => bolumDurum,
+    onChange: (cb) => { bolumDinleyen.push(cb); try { cb(bolumDurum); } catch (e) { console.warn(e); } },
+  };
+
+  // Oyun sayfalarında <html data-bolum="macera"> yazar, oyunun kodları <script type="text/bolum" data-src="..."> ile bekler.
+  const sayfaBolumu = BOLUMLER[root.dataset.bolum] ? root.dataset.bolum : "";
+  let kodYuklendi = false, durumOkunamadi = false, kapi = null, serit = null;
+  function kapiCiz() {
+    if (!sayfaBolumu) return;
+    const acik = bolumAcik(sayfaBolumu), admin = !!profile && profile.rol === "admin";
+    const main = document.querySelector("main");
+    if (acik || admin) {
+      root.dataset.girebilir = "1";
+      if (kapi) { kapi.remove(); kapi = null; }
+      if (!acik && !serit && main) {
+        serit = document.createElement("p");
+        serit.className = "bolum-serit";
+        serit.innerHTML = '🔒 <span><b>Bu bölüm kilitli.</b> Şu an sadece adminler görüyor.</span> <a href="/admin#oyunlar">Kilidi yönet</a>';
+        main.prepend(serit);
+      } else if (acik && serit) { serit.remove(); serit = null; }
+      if (!kodYuklendi) {
+        kodYuklendi = true;
+        const kodlar = Array.from(document.querySelectorAll('script[type="text/bolum"]'));
+        kodlar.forEach((k, i) => {
+          const y = document.createElement("script");
+          y.src = k.dataset.src; y.async = false; // sırayla çalışsın
+          if (i === kodlar.length - 1) y.onload = () => window.dispatchEvent(new Event("resize"));
+          document.body.appendChild(y);
+        });
+      }
+      return;
+    }
+    // Açıkken kilitlendi (ya da admin çıkış yaptı): oyun arkada çalışmaya devam etmesin
+    if (kodYuklendi) { location.reload(); return; }
+    if (!kapi) {
+      kapi = document.createElement("section");
+      kapi.className = "page bolum-kapi";
+      kapi.innerHTML = '<div class="card cark-kapi"><div class="cark-kapi-ico">🔒</div><h1></h1><p></p><a class="btn" href="/">Ana sayfaya dön</a></div>';
+      if (main) main.before(kapi); else document.body.appendChild(kapi);
+    }
+    const biliniyor = bolumDurum || durumOkunamadi;
+    kapi.querySelector(".cark-kapi-ico").textContent = biliniyor ? "🔒" : "⏳";
+    kapi.querySelector("h1").textContent = biliniyor ? BOLUMLER[sayfaBolumu] + " kilitli" : "Kontrol ediliyor…";
+    kapi.querySelector("p").textContent = !biliniyor ? "Bölümün açık olup olmadığına bakılıyor."
+      : sayfaBolumu === "borsa" ? "Admin açınca buradan girebilirsin. Paran ve açık pozisyonların duruyor, kilitliyken kimse likide olmaz."
+      : "Admin açınca buradan girebilirsin.";
+  }
+  function bolumDegisti() {
+    bolumIsaretle();
+    bolumDinleyen.forEach((cb) => { try { cb(bolumDurum); } catch (e) { console.warn(e); } });
+    kapiCiz();
+  }
+  // Oyun kodlarının etiketleri site.js'ten sonra geliyor: sayfa tamamen okununca başla
+  function bolumBasla() {
+    let vardi = false;
+    window.YaparmiAuth.onChange((p) => {
+      // /simit/ sayfasında hesap sistemi yok; adminin geçebilmesi için bu cihaza işaret bırakılır (js/simit-kilit.js)
+      if (p || vardi) lsYaz("yaparmi_bolum_admin", p && p.rol === "admin" ? "1" : "");
+      vardi = !!p;
+      kapiCiz();
+    });
+    if (typeof db === "undefined" || !db) { durumOkunamadi = true; kapiCiz(); return; }
+    db.collection("ayarlar").doc("bolumler").onSnapshot((snap) => {
+      bolumDurum = snap.exists ? snap.data() : {};
+      try { localStorage.setItem(BOLUM_LS, JSON.stringify(bolumDurum)); } catch { /* yok */ }
+      bolumDegisti();
+    }, () => { durumOkunamadi = true; kapiCiz(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bolumBasla); else bolumBasla();
 })();

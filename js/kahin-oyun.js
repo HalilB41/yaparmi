@@ -20,6 +20,11 @@
     e.stopImmediatePropagation();
     input.value = "";
     if (kasa) { try { sessionStorage.setItem("yaparmi_kasa_giris", String(Date.now())); } catch { /* yok */ } location.href = "/kasa"; return; }
+    const p = window.YaparmiAuth && YaparmiAuth.getProfile();
+    if (window.YaparmiBolum && !YaparmiBolum.acikMi("simit") && !(p && p.rol === "admin")) {
+      if (window.Ekonomi) Ekonomi.toast("🔒 Simit İmparatorluğu kilitli. Admin açınca girebilirsin.", 4500);
+      return;
+    }
     location.href = "/simit/";
   }, true);
 })();

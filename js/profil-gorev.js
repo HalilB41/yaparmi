@@ -7,7 +7,10 @@
   YaparmiAuth.onChange((p) => {
     if (!p || basladi) return;
     basladi = true;
-    Ekonomi.cuzdanim((c) => Oyuncu.gorevlerCiz(g, c, Oyuncu.gorevAl));
+    let cuzdan = null;
+    const ciz = () => Oyuncu.gorevlerCiz(g, cuzdan, Oyuncu.gorevAl);
+    Ekonomi.cuzdanim((c) => { cuzdan = c; ciz(); });
+    if (window.YaparmiBolum) YaparmiBolum.onChange(ciz); // borsa/çark kilidi değişince
     Ekonomi.ozet((o) => Oyuncu.ligCiz(l, o, p.uid));
     if (location.hash === "#lig") setTimeout(() => document.getElementById("lig").scrollIntoView({ behavior: "smooth", block: "start" }), 600);
   });

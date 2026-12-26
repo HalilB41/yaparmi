@@ -110,6 +110,18 @@
       </div>
     </section>
 
+    <!-- Hepsiburada'da iş çıkmayan günler için (js/sov.js) -->
+    <section class="card sov-kart" id="sov" aria-labelledby="sovBaslik">
+      <div class="sov-sol">
+        <span class="eyebrow"><i>📦</i> Hepsiburada nöbeti</span>
+        <h2 id="sovBaslik">Bugün iş yok mu?</h2>
+        <p>Suçlusu belli. Bas, Berkay payına düşeni alsın.</p>
+        <button type="button" class="btn sov-btn" id="sovBtn">Berkay'a söv</button>
+        <small id="sovSayi"></small>
+      </div>
+      <p class="sov-yazi bos" id="sovYazi" aria-live="polite">Henüz sövmedin. Berkay şu an çok rahat.</p>
+    </section>
+
     <section id="sayacBolum" hidden>
       <div class="section-title">
         <h2>Sayaçlar</h2>
@@ -120,10 +132,12 @@
 
     <div class="section-title">
       <h2>Berkay'ın dünyası</h2>
-      <p>Beş bölüm, sıfır başarı.</p>
+      <p>Bölüm çok, başarı sıfır.</p>
     </div>
-    <div class="tiles">
-        <a class="tile" href="/macera" style="--tile: color-mix(in srgb, #ff7a1a 20%, var(--surface))"><span class="tile-ico">🎮</span><div><b>Macera</b><span>100 bölüm, onlarca mini oyun ve iki final.</span></div><i>→</i></a>
+    <!-- Macera, Sosyal, Borsa ve Çark kilitliyken gizlenir (admin → 🎮 Oyunlar) -->
+    <div class="tiles tiles-oto">
+        <a class="tile" href="/kahve" style="--tile: color-mix(in srgb, #8d5524 26%, var(--surface))"><span class="tile-ico">☕</span><div><b>Alihan'ın Enayi Kahvesi</b><span id="kahveKaroSayi">İçtiysen fotoğrafla kanıtla, sayaç artsın.</span></div></a>
+        <a class="tile" href="/macera" style="--tile: color-mix(in srgb, #ff7a1a 20%, var(--surface))"><span class="tile-ico">🎮</span><div><b>Macera</b><span>100 bölüm, onlarca mini oyun ve iki final.</span></div></a>
         <a class="tile" href="/sosyal" style="--tile: color-mix(in srgb, #e05a8a 20%, var(--surface))"><span class="tile-ico">👥</span><div><b>Sosyal hayat</b><span>Berkay'ın hafta sonunu sen seç, sonuçlarına o katlansın.</span></div></a>
         <a class="tile" href="/galeri" style="--tile: color-mix(in srgb, #2fa36b 20%, var(--surface))"><span class="tile-ico">🖼️</span><div><b>Galeri</b><span>En iyi kareler burada. Sen de fotoğraf öner.</span></div></a>
         <a class="tile" href="/borsa" style="--tile: color-mix(in srgb, #f5b82e 26%, var(--surface))"><span class="tile-ico">📈</span><div><b>Berkay Borsası</b><span>BERKAY al-sat, 20x kaldıraç, biriktir ve Berkay Market'ten ürün kap.</span></div></a>
@@ -164,5 +178,7 @@
   <script src="js/script.js"></script>
   <script src="js/bot-gorunum.js"></script>
   <script src="js/sohbet.js"></script>
+  <script src="js/sov.js"></script>
+  <script src="js/kahve.js"></script>
 </body>
 </html>

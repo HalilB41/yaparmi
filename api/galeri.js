@@ -9,6 +9,9 @@
 //   { islem: "tasi", id, kucuk } → sadece admin. Eski (base64) galeri/{id} fotoğrafını R2'ye taşır,
 //        belgeye resimUrl/kucukUrl yazar ve belgedeki ağır base64 "resim" alanını siler.
 //   { islem: "sil", id } → sadece admin. R2'deki dosyaları siler (Firestore belgesini istemci siler).
+//   { islem: "kahve", buyuk, kucuk } → kayıtlı herkes. Alihan'ın kahvesi kanıtı: fotoğrafı R2'ye koyar,
+//        kahve/{id} belgesini yazar ve sayaclar/kahve sayacını 1 artırır (ikisi aynı anda, fotoğrafsız artmaz).
+//   { islem: "kahveSil", id } → admin ya da kanıtın sahibi. Kanıtı siler, sayacı 1 azaltır.
 //
 // Vercel ortam değişkenleri: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_URL,
 // FIREBASE_SERVICE_ACCOUNT (borsa ile aynı).
@@ -111,13 +114,66 @@ async function sil(govde, kim, _fb, depo) {
   return { id };
 }
 
+// ---------------- Alihan'ın Enayi Kahvesi ----------------
+const KAHVE_ARA_MS = 10 * 60_000; // aynı kişi en fazla 10 dakikada bir kahve saydırabilir
+const kahveSayac = (db) => db.collection("sayaclar").doc("kahve");
+const kahveOku = (s) => { const v = s.exists ? s.data() : {}; return { toplam: v.toplam || 0, kisi: v.kisi || {} }; };
+function kahveBekle(v, uid) {
+  const kalan = KAHVE_ARA_MS - (Date.now() - ((v.kisi[uid] || {}).son || 0));
+  if (kalan > 0) throw new Hata(`Bir kahve daha mı? ${Math.ceil(kalan / 60_000)} dakika sonra tekrar saydırabilirsin.`, 429);
+}
+async function dosyalariSil(depo, id) {
+  await Promise.all(["jpg", "webp", "png"].flatMap((u) => [depo.sil(`g/${id}.${u}`), depo.sil(`k/${id}.${u}`)]));
+}
+
+async function kahve(govde, kim, { db }, depo) {
+  if (!kim.ad) throw new Hata("Kahveni saydırmak için kayıt ol ya da giriş yap.", 403);
+  const buyuk = resimCoz(govde.buyuk, MAKS_BUYUK, "Büyük"), kucuk = resimCoz(govde.kucuk, MAKS_KUCUK, "Küçük");
+  kahveBekle(kahveOku(await kahveSayac(db).get()), kim.uid); // boşuna yükleme yapmadan önce bak
+  const ref = db.collection("kahve").doc();
+  const bA = `g/${ref.id}.${buyuk.uzanti}`, kA = `k/${ref.id}.${kucuk.uzanti}`;
+  await Promise.all([depo.koy(bA, buyuk.veri, buyuk.tur), depo.koy(kA, kucuk.veri, kucuk.tur)]);
+  try {
+    return await db.runTransaction(async (tx) => {
+      const v = kahveOku(await tx.get(kahveSayac(db)));
+      kahveBekle(v, kim.uid); // aynı anda iki kez basılırsa ikincisi burada durur
+      const benim = ((v.kisi[kim.uid] || {}).n || 0) + 1, toplam = v.toplam + 1;
+      tx.set(ref, { uid: kim.uid, ad: kim.ad, resimUrl: depo.adres(bA), kucukUrl: depo.adres(kA), tarih: FieldValue.serverTimestamp() });
+      tx.set(kahveSayac(db), { toplam, kisi: { ...v.kisi, [kim.uid]: { ad: kim.ad, n: benim, son: Date.now() } } });
+      return { id: ref.id, toplam, benim };
+    });
+  } catch (e) {
+    await dosyalariSil(depo, ref.id).catch(() => {}); // sayılmayan fotoğraf depoda kalmasın
+    throw e;
+  }
+}
+
+async function kahveSil(govde, kim, { db }, depo) {
+  const id = String(govde.id || "");
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) throw new Hata("Geçersiz kanıt.");
+  const ref = db.collection("kahve").doc(id);
+  const sonuc = await db.runTransaction(async (tx) => {
+    const s = await tx.get(ref), v = kahveOku(await tx.get(kahveSayac(db)));
+    if (!s.exists) throw new Hata("Bu kanıt zaten silinmiş.", 404);
+    const uid = s.data().uid;
+    if (!kim.admin && uid !== kim.uid) throw new Hata("Sadece kendi kanıtını silebilirsin.", 403);
+    const toplam = Math.max(0, v.toplam - 1), k = v.kisi[uid], kisi = { ...v.kisi };
+    if (k) kisi[uid] = { ...k, n: Math.max(0, (k.n || 0) - 1) }; // "son" kalır: silip hemen yeniden saydırılamaz
+    tx.delete(ref);
+    tx.set(kahveSayac(db), { toplam, kisi });
+    return { id, toplam };
+  });
+  await dosyalariSil(depo, id).catch((e) => console.error("kahve fotoğrafı silinemedi:", e.message));
+  return sonuc;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
     const govde = req.body || {};
     const fb = firebase(), depo = r2();
     const kim = await kimlik(req, fb);
-    const islem = { yukle, tasi, sil }[govde.islem];
+    const islem = { yukle, tasi, sil, kahve, kahveSil }[govde.islem];
     if (!islem) throw new Hata("Bilinmeyen işlem.");
     return res.status(200).json({ ok: true, ...(await islem(govde, kim, fb, depo)) });
   } catch (e) {

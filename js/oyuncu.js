@@ -57,13 +57,15 @@
     kutu.textContent = "";
     liste.forEach((g) => {
       const n = Math.min(g.hedef, (gv.s || {})[g.id] || 0), alindi = (gv.al || []).includes(g.id), tamam = n >= g.hedef;
+      const kilitli = !tamam && !!window.YaparmiBolum && !YaparmiBolum.acikMi(g.link.slice(1)); // bölümü admin kilitlemiş
       const r = el("div", "oy-gorev" + (alindi ? " alindi" : tamam ? " tamam" : ""));
       const sol = el("div", "oy-gorev-sol");
-      const baslik = el("a", null, g.ad); baslik.href = g.link;
+      const baslik = el(kilitli ? "span" : "a", null, g.ad); if (!kilitli) baslik.href = g.link;
       const bar = el("div", "oy-bar ince"); const dolu = el("i"); dolu.style.width = (n / g.hedef) * 100 + "%"; bar.append(dolu);
       sol.append(baslik, bar, el("small", "muted", `${n}/${g.hedef} · ödül ${g.odul} BERKAY + 25 XP`));
       r.append(sol);
       if (alindi) r.append(el("span", "oy-gorev-tik", "✅"));
+      else if (kilitli) r.append(el("span", "muted", "🔒 Kilitli"));
       else {
         const b = el("button", "admin-btn " + (tamam ? "publish" : ""), tamam ? "Ödülü al" : "Git"); b.type = "button";
         b.addEventListener("click", () => { if (!tamam) { location.href = g.link; return; } al(g, b); });

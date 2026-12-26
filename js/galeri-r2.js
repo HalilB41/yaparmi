@@ -1,4 +1,4 @@
-// galeri-r2.js — galeri fotoğraflarının Cloudflare R2 tarafı (galeri.html ve admin.html kullanır).
+// galeri-r2.js — galeri ve kahve kanıtı fotoğraflarının Cloudflare R2 tarafı (galeri.html, admin.html, kahve.html kullanır).
 // Fotoğraf dosyaları R2'de, Firestore'daki galeri/{id} belgesinde sadece adresleri var:
 //   { resimUrl (720px), kucukUrl (önizleme), tarih, yukleyen? }
 // Eski belgelerde fotoğraf hâlâ base64 "resim" alanında olabilir; okurken ikisi de desteklenir.
@@ -56,5 +56,8 @@
     async dataYukle(buyuk, ek) { return api("yukle", { buyuk, kucuk: await kucukYap(buyuk), ...(ek || {}) }); },
     async tasi(id, resim) { return api("tasi", { id, kucuk: await kucukYap(resim) }); },
     sil(id) { return api("sil", { id }); },
+    // Alihan'ın kahvesi kanıtı (js/kahve.js): fotoğrafı yükler, sayacı sunucu artırır → { toplam, benim }
+    async kahveYukle(buyuk) { return api("kahve", { buyuk, kucuk: await kucukYap(buyuk) }); },
+    kahveSil(id) { return api("kahveSil", { id }); },
   };
 })();

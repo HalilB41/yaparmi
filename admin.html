@@ -70,6 +70,7 @@
         <div class="panel card admin-section">
           <h2>⚡ Hızlı işlemler</h2>
           <div class="adm-hizli">
+            <a href="#oyunlar"><i>🔒</i><b>Oyunları ve borsayı aç / kapat</b><span>Kilitliyken sadece adminler girer</span></a>
             <a href="#borsa/genel"><i>📰</i><b>Son dakika yayınla</b><span>Haber yaz, coin fiyatı oynasın</span></a>
             <a href="#borsa/kullanici"><i>💸</i><b>Para gönder / geri al</b><span>BERKAY, coin ya da USDT</span></a>
             <a href="#borsa/fiyat"><i>🤖</i><b>Fiyat ve piyasa yapıcı</b><span>Fiyat ver, rota çiz, MM ayarla</span></a>
@@ -86,6 +87,12 @@
       <!-- ================= BORSA ================= -->
       <section class="adm-panel admin-grid" data-panel="borsa" data-altlar="genel:📊 Genel|fiyat:✏️ Fiyat &amp; MM|kullanici:👛 Kullanıcılar|market:🛒 Market|hareket:🧾 Hareketler" hidden>
         <div class="adm-intro wide" data-alt="genel"><b>📈 Borsa</b> Bütün coinler burada: arz, kimde ne kadar var, kim kaldıraçta, kâr/zararlar, market siparişleri ve fiyat kontrolü. Aşağıdaki özet, grafik, MM, ayarlar, arz ve pozisyonlar <b>seçili coin</b> içindir. <a href="/borsa" target="_blank">Borsayı aç</a></div>
+
+        <div data-alt="genel" class="panel card admin-section wide">
+          <h2>🔒 Borsa kilidi</h2>
+          <div data-bolum-kilit="borsa"></div>
+          <p class="suggest-status bolum-not" role="status"></p>
+        </div>
 
         <div data-alt="*" class="panel card admin-section wide bxa-coin-kart">
           <div class="se-top">
@@ -464,7 +471,13 @@
 
       <!-- ================= OYUNLAR ================= -->
       <section class="adm-panel admin-grid" data-panel="oyunlar" hidden>
-        <div class="adm-intro wide"><b>🎮 Oyunlar</b> Macera bölüm kilitleri.</div>
+        <div class="adm-intro wide"><b>🎮 Oyunlar</b> Oyunlar ve borsa burada durur. Kilitli olan menüde görünmez, sadece adminler girer. Açınca herkese görünür.</div>
+
+      <div class="panel card admin-section wide">
+        <h2>🔒 Kilitler</h2>
+        <div data-bolum-kilit="macera,sosyal,cark,simit,borsa"></div>
+        <p class="suggest-status bolum-not" role="status"></p>
+      </div>
 
       <div class="panel card admin-section">
         <h2>🕹️ Macera bölüm kilitleri</h2>
@@ -599,6 +612,7 @@
   <script src="js/kahin-paylas.js"></script>
   <script src="js/kahin-ayar-admin.js"></script>
   <script src="js/duyuru-admin.js"></script>
+  <script src="js/bolum-admin.js"></script>
   <script src="js/macera-seviye.js"></script>
   <script src="js/macera-seviye2.js"></script>
   <script src="js/macera-admin.js"></script>

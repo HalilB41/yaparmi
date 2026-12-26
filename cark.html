@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-bolum="cark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -115,8 +115,9 @@
   <script src="js/ekonomi.js"></script>
   <script src="js/basarim.js"></script>
   <script src="js/bildirim.js"></script>
-  <script src="js/cark-ciz.js"></script>
-  <script src="js/cark.js"></script>
-  <script src="js/cark-berkay.js"></script>
+  <!-- Kilitli olabilen bölüm: bu kodları site.js, bölüm açıksa (ya da admin girdiyse) yükler -->
+  <script type="text/bolum" data-src="js/cark-ciz.js"></script>
+  <script type="text/bolum" data-src="js/cark.js"></script>
+  <script type="text/bolum" data-src="js/cark-berkay.js"></script>
 </body>
 </html>

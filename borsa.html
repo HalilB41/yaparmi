@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-bolum="borsa">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -217,7 +217,8 @@
   <script src="js/ekonomi.js"></script>
   <script src="js/basarim.js"></script>
   <script src="js/bildirim.js"></script>
-  <script src="js/borsa-grafik.js"></script>
-  <script src="js/borsa.js"></script>
+  <!-- Kilitli olabilen bölüm: bu kodları site.js, bölüm açıksa (ya da admin girdiyse) yükler -->
+  <script type="text/bolum" data-src="js/borsa-grafik.js"></script>
+  <script type="text/bolum" data-src="js/borsa.js"></script>
 </body>
 </html>

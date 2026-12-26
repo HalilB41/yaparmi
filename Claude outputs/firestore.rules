@@ -332,9 +332,22 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['baslangic', 'adminHepsi', 'kim'])
         && request.resource.data.baslangic is int && request.resource.data.baslangic >= 1 && request.resource.data.baslangic <= 100
         && request.resource.data.adminHepsi is bool;
+      // Oyunların ve borsanın kilidi: true = herkese açık, false = sadece adminler (admin → 🎮 Oyunlar)
+      allow write: if isAdmin() && docId == 'bolumler'
+        && request.resource.data.keys().hasOnly(['macera', 'sosyal', 'cark', 'borsa', 'simit', 'borsaAcilis', 'kim'])
+        && request.resource.data.macera is bool && request.resource.data.sosyal is bool
+        && request.resource.data.cark is bool && request.resource.data.borsa is bool
+        && request.resource.data.simit is bool && request.resource.data.borsaAcilis is int;
       allow write: if isAdmin() && docId == 'duyuru'
         && request.resource.data.keys().hasOnly(['aktif', 'metin', 'link', 'tur', 'id', 'kim'])
         && request.resource.data.metin is string && request.resource.data.metin.size() <= 300;
+    }
+
+    // Alihan'ın Enayi Kahvesi (kahve.html): kanıt fotoğrafları. Sadece sunucu (api/galeri.js) yazar,
+    // giriş yapan üyeler görür. Sayacın kendisi sayaclar/kahve belgesinde, onu herkes okur.
+    match /kahve/{id} {
+      allow read: if hesapli();
+      allow write: if false;
     }
 
     // Sınırsız Çark ayarları (açık/kapalı, tur, hak, dilimler).

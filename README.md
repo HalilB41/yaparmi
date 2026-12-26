@@ -98,8 +98,9 @@ Not: **Storage'a hiç gerek yok** — galeri de dahil her şey Firestore
 
 ### Firestore güvenlik kuralları (spam/saldırı koruması dahil)
 
-Firebase Console → Firestore Database → **Rules** sekmesine şunu yapıştır ve
-**Publish** de:
+**Güncel kurallar `Claude outputs/firestore.rules` dosyasında.** Firebase Console → Firestore
+Database → **Rules** sekmesine o dosyanın tamamını yapıştır ve **Publish** de. Aşağıdaki eski
+sürüm sadece açıklama için duruyor, onu yapıştırma:
 
 ```
 rules_version = '2';
@@ -673,3 +674,26 @@ Hepsi sunucuda (`api/borsa.js`) yapılır, ayarları **Admin → 💰 Ekonomi** 
   Borsa → Cüzdanlar'dan silebilir.
 
 Ders, Ehliyet ve Bingo sayfaları kaldırıldı (`/ders`, `/ehliyet`, `/bingo` ana sayfaya yönlenir).
+
+## Kilitli bölümler (Macera, Sosyal, Çark, Simit, Borsa)
+
+**Admin → 🎮 Oyunlar** sekmesindeki anahtarlarla açılıp kapanır (borsanınki **📈 Borsa** sekmesinde de var).
+İlk kurulumda hepsi kilitlidir.
+
+- Kilitliyken menüde ve ana sayfada görünmez; adresini yazan "kilitli" ekranını görür, oyunun kodu hiç yüklenmez.
+  Adminler kilitliyken de girer. Kilitleyince içeride olanlar da çıkar.
+- Ayar: Firestore `ayarlar/bolumler` (`true` = herkese açık). Yöneten: `js/bolum-admin.js`, uygulayan: `js/site.js`.
+- Borsa ve BERKAY çarkı sunucuda da kilitli (`api/borsa.js`). Borsa kilitliyken grubun coinlerinin fiyatı donar ve kimse
+  likide olmaz; açılınca kilitli geçen süre geriye dönük işlenmez. BTC/ETH/SOL gerçek fiyattan devam eder.
+- Yeni bir sayfayı kilitlenebilir yapmak: `<html data-bolum="ad">`, kodları `<script type="text/bolum" data-src="...">`,
+  adı da `js/site.js` (BOLUMLER), `js/bolum-admin.js` (BILGI), `css/style.css` ve Firestore kurallarına ekle.
+
+## Berkay'a söv (ana sayfa)
+
+Hepsiburada'da iş çıkmayan günler için düğme. Laflar `js/sov.js` içindeki `SOVGULER` listesinde; yeni satır ekle, yeter.
+
+## Alihan'ın Enayi Kahvesi (`/kahve`)
+
+Alihan'ın kahvesini içen giriş yapıp kamerayla fotoğraf çeker, sayaç 1 artar. Dosya seçme kutusu yok, sadece canlı kamera.
+Fotoğraf Cloudflare R2'ye gider (galeri ile aynı ayarlar), sayacı `api/galeri.js` artırır. Aynı kişi 10 dakikada bir
+saydırabilir. Admin her kanıtı, herkes kendi kanıtını silebilir; silinince sayaç azalır.

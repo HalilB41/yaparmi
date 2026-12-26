@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Alihan'ın Enayi Kahvesi · yaparmi.com</title>
+  <meta name="description" content="Alihan'ın kahvesini içen fotoğrafla kanıtlar, sayaç artar." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://yaparmi.com/kahve" />
+  <meta property="og:title" content="Alihan'ın Enayi Kahvesi" />
+  <meta property="og:description" content="Alihan'ın kahvesini içen fotoğrafla kanıtlar, sayaç artar." />
+  <meta property="og:url" content="https://yaparmi.com/kahve" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#06070d" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/ikon-192.png" />
+  <script>try{var t=localStorage.getItem("yaparmi_tema"),r=localStorage.getItem("yaparmi_renk");document.documentElement.dataset.theme=t==="light"?"light":"dark";if(r)document.documentElement.dataset.renk=r}catch(e){}</script>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/images/ikon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="page" id="khSayfa">
+    <header class="page-head">
+      <span class="eyebrow"><i>☕</i> Kahve</span>
+      <h1>Alihan'ın <em>Enayi Kahvesi</em></h1>
+      <p class="lead">Alihan'ın kahvesini içtiysen fotoğrafla kanıtla, sayaç artsın. O nasılsa "sadakam olsun" diyor.</p>
+    </header>
+
+    <div class="kh-ust">
+      <section class="card kh-sayac">
+        <div class="kh-rakam" id="khToplam" aria-live="polite">–</div>
+        <p class="kh-rakam-alt">kahve gitti Alihan'dan</p>
+        <button type="button" class="btn kh-ictim" id="khIctim">📸 İçtim, kanıtlıyorum</button>
+        <p class="muted kh-not" id="khNot">Kamera açılır, o an çekersin. Galeriden seçilmez.</p>
+      </section>
+      <section class="card kh-lig">
+        <h2>En çok içenler</h2>
+        <div id="khLig"><p class="muted">Yükleniyor…</p></div>
+      </section>
+    </div>
+
+    <div class="section-title kh-baslik">
+      <h2>Kanıtlar</h2>
+      <p id="khKanitAlt">Son 24 kahve</p>
+    </div>
+    <div class="kh-izgara" id="khIzgara"><p class="muted">Yükleniyor…</p></div>
+  </main>
+
+  <!-- Kamera: sadece canlı görüntü, dosya seçme kutusu bilerek yok -->
+  <div class="kh-kamera" id="khKamera" role="dialog" aria-modal="true" aria-labelledby="khKameraBaslik" hidden>
+    <div class="kh-kamera-ic">
+      <div class="kh-kamera-ust">
+        <b id="khKameraBaslik">Kahveyi göster</b>
+        <button type="button" class="kh-kapat" id="khKapat" aria-label="Kamerayı kapat">✕</button>
+      </div>
+      <div class="kh-kadraj">
+        <video id="khVideo" playsinline muted autoplay></video>
+        <img id="khOnizleme" alt="Çektiğin fotoğraf" hidden />
+        <p class="kh-kadraj-yazi" id="khKadrajYazi">Kamera açılıyor…</p>
+      </div>
+      <p class="kh-kamera-durum" id="khDurum" role="status"></p>
+      <div class="kh-tuslar" id="khCekTuslar">
+        <button type="button" class="admin-btn" id="khCevir">🔄 Çevir</button>
+        <button type="button" class="kh-deklansor" id="khCek" aria-label="Fotoğrafı çek" disabled></button>
+        <span></span>
+      </div>
+      <div class="kh-tuslar kh-karar" id="khKararTuslar" hidden>
+        <button type="button" class="btn ghost" id="khTekrar">Tekrar çek</button>
+        <button type="button" class="btn" id="khGonder">Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase (compat SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/ekonomi.js"></script>
+  <script src="js/basarim.js"></script>
+  <script src="js/bildirim.js"></script>
+  <script src="js/galeri-r2.js"></script>
+  <script src="js/kahve.js"></script>
+</body>
+</html>
