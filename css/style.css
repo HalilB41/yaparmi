@@ -3394,3 +3394,9 @@ h1, h2, h3, h4 { letter-spacing: -0.015em; }
 @media (prefers-reduced-motion: reduce) {
   .tas.yeni, .answer-box:has(.answer-placeholder[hidden]), .sov-yazi.vur { animation: none; }
 }
+
+/* Dar masaüstü: bütün bölümler açıkken 10 maddelik menü tek satıra sığsın */
+@media (min-width: 961px) and (max-width: 1060px) {
+  .mainnav { gap: 0; }
+  .mainnav a { padding: 6px 5px; }
+}

@@ -712,3 +712,10 @@ Kâhin'in cevabı sorulana kadar arkası dönük kart. Yazı tipleri: Dela Gothi
 - Logo ve ikonlar: `images/logo.svg`, `images/ikon-*.png`, `images/favicon-*.png`, `favicon.ico`.
 
 Haftalık lig (şampiyon şeridi, taç, profildeki tablo ve haftalık BERKAY ödülü) kaldırıldı.
+
+## Küp Çözücü (`/kup`)
+
+`kup/index.html`: tek dosyalık, kendi tasarımı olan ayrı bir sayfa (3x3 çözücü, 3x3 / 4x4 / 5x5 dersleri, kronometre, serbest küp).
+Firebase ve `js/site.js` kullanmaz; kayıtlar tarayıcıda (`kup-*`). Aslı masaüstündeki `küp` klasöründe. Oradakini güncelleyip buraya
+kopyalarsan şu farkları yeniden ekle: menüdeki yaparmi.com dönüş taşı (`.eve`), alt yazı, sayfa bilgileri (canonical, og) ve
+çözücünün boş küple başlaması (`MINE` kaldırıldı).
