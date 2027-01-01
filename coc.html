@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>CoC hesapları · yaparmi.com</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#164b3d" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png" />
+  <script>try{var t=localStorage.getItem("yaparmi_tema"),r=localStorage.getItem("yaparmi_renk");document.documentElement.dataset.theme=t==="light"?"light":"dark";if(r)document.documentElement.dataset.renk=r}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .cc-arac { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px; margin-bottom: 16px; }
+    .cc-arac input { flex: 1 1 180px; }
+    .cc-gir { width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 16px; }
+    .cc-sekme { display: flex; gap: 4px; }
+    .cc-sekme button { border: 0; background: none; padding: 9px 12px; border-radius: 999px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+    .cc-sekme button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+    .cc-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; align-items: start; }
+    .cc-kart { padding: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
+    .cc-kapak { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; background: var(--surface-2); color: var(--muted); cursor: pointer; position: relative; }
+    .cc-kapak img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cc-kapak span { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.72); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: .8rem; font-weight: 700; }
+    .cc-ic { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .cc-ad { font-size: 1.15rem; font-weight: 800; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    .cc-tag { align-self: flex-start; }
+    .cc-siteler { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cc-site { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+    .cc-site input { accent-color: var(--ok); width: 17px; height: 17px; margin: 0; flex: none; }
+    .cc-site:has(input:checked) { background: var(--ok-soft); border-color: var(--ok); }
+    .cc-site:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .cc-alt { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cc-kart.satildi .cc-kapak img { filter: grayscale(1); opacity: .6; }
+    .cc-bos { padding: 36px 20px; text-align: center; color: var(--ink-2); }
+    .cc-d { width: min(560px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); padding: 20px; }
+    .cc-d::backdrop { background: rgba(0,0,0,.65); }
+    .cc-d h2 { margin: 0 0 14px; }
+    .cc-d form { display: flex; flex-direction: column; gap: 16px; }
+    .cc-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cc-alan { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: .9rem; min-width: 0; }
+    .cc-ekle { display: flex; gap: 8px; margin-top: 8px; }
+    .cc-fotolar { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+    .cc-foto { position: relative; aspect-ratio: 16 / 10; border-radius: 9px; overflow: hidden; background: var(--surface-2); }
+    .cc-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cc-foto button { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(0,0,0,.75); color: #fff; cursor: pointer; }
+    .cc-son { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cc-son .it { margin-left: auto; }
+    .cc-durum { margin: 0; min-height: 1.3em; color: var(--err); font-size: .9rem; }
+    #ccBuyuk { width: min(1200px, calc(100vw - 20px)); }
+    #ccBuyuk .cc-resimler { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    #ccBuyuk img { width: 100%; height: auto; display: block; border-radius: 9px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-head"><h1>CoC hesapları</h1></header>
+
+    <div class="card cc-bos" id="ccKapi"><p id="ccKapiYazi">Kontrol ediliyor…</p></div>
+
+    <div id="ccPanel" hidden>
+      <div class="card cc-arac">
+        <button type="button" class="admin-btn publish" id="ccYeni">Hesap ekle</button>
+        <div class="cc-sekme" role="group" aria-label="Hesap durumu">
+          <button type="button" data-d="satista" aria-pressed="true">Satışta</button>
+          <button type="button" data-d="satildi" aria-pressed="false">Satıldı</button>
+        </div>
+        <input class="cc-gir" id="ccAra" type="search" placeholder="ID, BB ya da level ara" aria-label="Hesap ara" />
+      </div>
+      <div class="cc-liste" id="ccListe"></div>
+    </div>
+  </main>
+
+  <dialog class="cc-d" id="ccForm" aria-labelledby="ccBaslik">
+    <h2 id="ccBaslik">Hesap ekle</h2>
+    <form id="ccF" autocomplete="off" novalidate>
+      <div class="cc-iki">
+        <label class="cc-alan">BB seviyesi <input class="cc-gir" id="ccBb" inputmode="numeric" maxlength="3" /></label>
+        <label class="cc-alan">Level <input class="cc-gir" id="ccLv" inputmode="numeric" maxlength="4" /></label>
+      </div>
+      <label class="cc-alan">ID (oyuncu etiketi) <input class="cc-gir" id="ccTag" maxlength="20" placeholder="#2PP0ABC" autocapitalize="characters" spellcheck="false" /></label>
+      <div class="cc-alan">
+        <label for="ccDosya">Resimler</label>
+        <input type="file" id="ccDosya" accept="image/*" multiple />
+        <span class="muted" style="font-weight:400">Ekran görüntüsünü Ctrl+V ile de yapıştırabilirsin.</span>
+        <div class="cc-fotolar" id="ccFotolar"></div>
+      </div>
+      <div class="cc-alan">
+        <span>İlanda olduğu siteler</span>
+        <div class="cc-siteler" id="ccFormSite"></div>
+        <div class="cc-ekle">
+          <input class="cc-gir" id="ccSiteAd" maxlength="40" placeholder="Yeni site adı" aria-label="Yeni site adı" />
+          <button type="button" class="admin-btn" id="ccSiteEkle">Ekle</button>
+        </div>
+        <button type="button" class="link-btn" id="ccSiteDuzen" style="align-self:flex-start">Listeden site sil</button>
+      </div>
+      <p class="cc-durum" id="ccDurum" role="status"></p>
+      <div class="cc-son">
+        <button type="submit" class="admin-btn publish" id="ccKaydet">Kaydet</button>
+        <button type="button" class="admin-btn" id="ccVazgec">Vazgeç</button>
+        <button type="button" class="admin-btn reject it" id="ccSil" hidden>Hesabı sil</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="cc-d" id="ccBuyuk" aria-label="Hesap resimleri">
+    <div class="cc-resimler" id="ccResimler"></div>
+    <button type="button" class="admin-btn" id="ccBuyukKapat">Kapat</button>
+  </dialog>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/site.js"></script>
+  <script src="/js/coc.js"></script>
+</body>
+</html>
