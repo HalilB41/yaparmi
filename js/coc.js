@@ -1,8 +1,9 @@
-// coc.js — satılık Clash of Clans hesapları paneli (coc.html, adres: /coc). Sadece admin.
+// coc.js — satılık Clash of Clans hesapları paneli (coc.html, adres: /coc). Kayıtlı her üyenin kendi listesi var.
+// Sayfaya sitede bilerek link verilmiyor, sadece adresi bilen açar.
 // Veriler: finans/{uid}/coc/{id}            { bb, lv, tag, ilan: {siteId: true}, satildi, kapak, fotoSay, tarih }
 //          finans/{uid}/coc/{id}/foto/{fid} { resim (base64 JPEG), sira }
 //          finans/{uid}/coc_ayar/siteler    { liste: [{id, ad}] }
-// Kasa ile aynı Firestore kuralı geçerli (finans/{uid}/**): sadece o admin hesabı okur/yazar.
+// Firestore kuralı: "CoC paneli" bloğu (Claude outputs/firestore.rules). Herkes sadece kendi kayıtlarını okur/yazar.
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -20,12 +21,8 @@
   let ilk = true;
   window.YaparmiAuth.onChange((p) => {
     if (ilk) { ilk = false; if (!p) return; } // oturum henüz yüklenmedi
-    const admin = !!p && p.rol === "admin";
-    $("ccKapi").hidden = admin; $("ccPanel").hidden = !admin;
-    if (!admin) {
-      kapat(); kapiYaz(p ? "Bu sayfa sadece admin hesabına açık." : "Görmek için sağ üstten admin hesabıyla giriş yap.");
-      return;
-    }
+    $("ccKapi").hidden = !!p; $("ccPanel").hidden = !p; $("ccKapiDugme").hidden = !!p;
+    if (!p) { kapat(); kapiYaz("Lütfen kayıt olun. Bu sayfayı kullanmak için üye olman gerekiyor."); return; }
     if (uid === p.uid) return;
     kapat(); uid = p.uid; kok = db.collection("finans").doc(uid); ciz();
     birak = [
@@ -37,6 +34,15 @@
       }, (e) => console.warn("Siteler okunamadı:", e.message)),
     ];
   });
+  // Sağ üstteki giriş / kayıt penceresini (js/site.js) istenen kipte aç
+  function girisAc(e, kayit) {
+    e.stopPropagation(); // site.js dışarı tıklamada pencereyi kapatıyor
+    if (!!$("authPassConfirm") !== kayit && $("authSwitch")) $("authSwitch").click();
+    if ($("authPanel").hidden) $("authToggle").click();
+    if ($("authUser")) $("authUser").focus();
+  }
+  $("ccKayitOl").addEventListener("click", (e) => girisAc(e, true));
+  $("ccGirisYap").addEventListener("click", (e) => girisAc(e, false));
   function kapat() {
     birak.forEach((f) => f()); birak = []; uid = kok = hesaplar = null; siteler = [];
     $("ccListe").replaceChildren();
@@ -152,7 +158,7 @@
     for (const d of liste) {
       if (fotolar.length >= MAKS_FOTO) { hata.push("En fazla " + MAKS_FOTO + " resim eklenir."); break; }
       try {
-        const resim = await resimKucult(d, 1600, 900000); // Firestore belge sınırı 1 MB
+        const resim = await resimKucult(d, 1600, 500000); // sınır kuralda da var
         if (no !== acilis) return;
         fotolar.push({ resim });
       } catch { hata.push((d.name || "Resim") + " açılamadı."); }
